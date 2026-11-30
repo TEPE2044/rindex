@@ -4,15 +4,17 @@ import { username } from '../prefs'
 
 defineProps<{ visible: boolean }>()
 const emit = defineEmits<{
+    openPanel: []
     openWallpaper: []
     openSettings: []
     openAbout: []
     standby: []
 }>()
 
-type MenuKey = 'wallpaper' | 'settings' | 'about' | 'standby'
-type MenuEvent = 'openWallpaper' | 'openSettings' | 'openAbout' | 'standby'
+type MenuKey = 'panel' | 'wallpaper' | 'settings' | 'about' | 'standby'
+type MenuEvent = 'openPanel' | 'openWallpaper' | 'openSettings' | 'openAbout' | 'standby'
 const menuItems: { key: MenuKey; event: MenuEvent; icon: string; label: string }[] = [
+    { key: 'panel', event: 'openPanel', icon: 'mdi:view-dashboard-outline', label: '核心面板' },
     { key: 'wallpaper', event: 'openWallpaper', icon: 'mdi:image-outline', label: '更换壁纸' },
     { key: 'settings', event: 'openSettings', icon: 'mdi:cog-outline', label: '设置' },
     { key: 'about', event: 'openAbout', icon: 'mdi:information-outline', label: '关于' },
@@ -20,7 +22,8 @@ const menuItems: { key: MenuKey; event: MenuEvent; icon: string; label: string }
 ]
 
 const onItem = (item: (typeof menuItems)[number]) => {
-    if (item.event === 'openWallpaper') emit('openWallpaper')
+    if (item.event === 'openPanel') emit('openPanel')
+    else if (item.event === 'openWallpaper') emit('openWallpaper')
     else if (item.event === 'openSettings') emit('openSettings')
     else if (item.event === 'openAbout') emit('openAbout')
     else emit('standby')

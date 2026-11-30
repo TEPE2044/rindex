@@ -3,7 +3,6 @@ import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { Icon } from '@iconify/vue'
 import { wallpaperApp, settingsApp, aboutApp, type AppConfig, type WinState } from '../apps'
 import { wallpaper, wallpaperFit, type WallpaperFit } from '../prefs'
-import DesktopSidebar from '../components/DesktopSidebar.vue'
 import CorePanel from '../components/CorePanel.vue'
 import AppWindow from '../components/AppWindow.vue'
 import StartMenu from '../components/StartMenu.vue'
@@ -32,9 +31,12 @@ const bgStyle = computed(() => {
     }
 })
 
-/* ---------- 核心面板：由侧边栏控制面板打开，Esc 或磨砂层关闭 ---------- */
+/* ---------- 核心面板：由开始菜单打开，Esc 或磨砂层关闭 ---------- */
 const panelOpen = ref(false)
-const openPanel = () => (panelOpen.value = true)
+const openPanel = () => {
+    closeMenu()
+    panelOpen.value = true
+}
 const closePanel = () => (panelOpen.value = false)
 
 /* ---------- 待机：仅显示壁纸 + 时间日期 + 解锁条 ---------- */
@@ -150,16 +152,12 @@ const closeWin = (id: number) => {
 
 <template>
     <div class="reks-screen flex flex-col w-full h-screen overflow-hidden relative" :class="{ 'is-standby': standby }">
-        <!-- 桌面区：纯壁纸 + 侧边栏控制面板 -->
+        <!-- 桌面区：纯壁纸 -->
         <div class="reks-desktop w-full flex-1 overflow-hidden relative">
             <div class="desktop-bg w-full h-full">
                 <div class="bg-img w-full h-full" :style="bgStyle"></div>
                 <div class="bg-shade absolute inset-0"></div>
             </div>
-
-            <!-- 侧边栏控制面板 -->
-            <DesktopSidebar @open-panel="openPanel" @open-wallpaper="openWallpaper" @open-settings="openSettings"
-                @open-about="openAbout" @standby="enterStandby" />
 
             <!-- 磨砂遮罩 -->
             <Transition name="frost">
@@ -181,8 +179,8 @@ const closeWin = (id: number) => {
         </div>
 
         <!-- 开始菜单 -->
-        <StartMenu :visible="isMenuOpen" @open-wallpaper="openWallpaper" @open-settings="openSettings"
-            @open-about="openAbout" @standby="enterStandby" />
+        <StartMenu :visible="isMenuOpen" @open-panel="openPanel" @open-wallpaper="openWallpaper"
+            @open-settings="openSettings" @open-about="openAbout" @standby="enterStandby" />
 
         <!-- 任务栏 -->
         <Taskbar :windows="windows" :active-id="activeId" @toggle-start="toggleStartMenu" @activate="activateWin" />
@@ -223,7 +221,6 @@ const closeWin = (id: number) => {
 
     .aero-win,
     .taskbar,
-    .desktop-sidebar,
     .start-menu {
         display: none !important;
     }
