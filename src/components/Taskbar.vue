@@ -43,12 +43,8 @@ onUnmounted(() => window.clearInterval(timer))
             </button>
         </div>
 
-        <!-- 托盘区 -->
-        <div class="tray flex items-center gap-2 pr-3 pl-2 h-full shrink-0">
-            <Icon icon="mdi:chevron-up" width="14" height="14" class="opacity-60" />
-            <Icon icon="mdi:wifi" width="15" height="15" class="tray-icon" />
-            <Icon icon="mdi:volume-high" width="15" height="15" class="tray-icon" />
-            <Icon icon="ri:input-method-line" width="15" height="15" class="tray-icon" />
+        <!-- 托盘区：仅保留真实时钟 -->
+        <div class="tray flex items-center pr-3 pl-2 h-full shrink-0">
             <div class="clock flex flex-col items-end leading-tight px-1 select-none">
                 <span class="time text-xs">{{ fmtTime(now) }}</span>
                 <span class="date text-[10px] opacity-70">{{ fmtDate(now) }}</span>
@@ -124,10 +120,6 @@ onUnmounted(() => window.clearInterval(timer))
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
         color: #fff;
     }
-}
-
-.tray-icon {
-    color: rgba(255, 255, 255, 0.8);
 }
 
 .clock {

@@ -2,33 +2,25 @@
 import { computed } from 'vue'
 import { Icon } from '@iconify/vue'
 import type { WinState } from '../apps'
-import SearchHub from './SearchHub.vue'
-import LinksApp from './LinksApp.vue'
 import AboutApp from './AboutApp.vue'
 import WallpaperApp from './WallpaperApp.vue'
+import SettingsApp from './SettingsApp.vue'
 
-const props = defineProps<{ win: WinState; active: boolean; wallpaper: string }>()
+const props = defineProps<{ win: WinState; active: boolean }>()
 const emit = defineEmits<{
     focus: []
     close: []
     minimize: []
     toggleMax: []
-    selectWallpaper: [src: string]
 }>()
 
 const contentComp = computed(() => {
     switch (props.win.content) {
-        case 'search': return SearchHub
-        case 'links': return LinksApp
         case 'about': return AboutApp
         case 'wallpaper': return WallpaperApp
+        case 'settings': return SettingsApp
     }
 })
-
-/** 仅壁纸应用接收当前壁纸状态 */
-const contentProps = computed(() =>
-    props.win.content === 'wallpaper' ? { wallpaper: props.wallpaper } : {}
-)
 
 /** 拖动：按下标题栏后 pointermove 更新坐标 */
 const startDrag = (e: PointerEvent) => {
@@ -60,7 +52,8 @@ const style = computed(() => props.win.maximized
 
 <template>
     <div class="aero-win absolute flex flex-col rounded-lg overflow-hidden box-border"
-        :class="{ active, minimized: win.minimized }" :style="style" @pointerdown="emit('focus')" v-show="!win.minimized">
+        :class="{ active, minimized: win.minimized }" :style="style" @pointerdown="emit('focus')" @click.stop
+        v-show="!win.minimized">
         <!-- 标题栏 -->
         <div class="titlebar flex items-center gap-2 pl-3 pr-1 h-9 cursor-default select-none" @pointerdown="startDrag"
             @dblclick="emit('toggleMax')">
@@ -84,7 +77,7 @@ const style = computed(() => props.win.maximized
 
         <!-- 内容区 -->
         <div class="content flex-1 overflow-hidden">
-            <component :is="contentComp" v-bind="contentProps" @select-wallpaper="emit('selectWallpaper', $event)" />
+            <component :is="contentComp" />
         </div>
     </div>
 </template>

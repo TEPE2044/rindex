@@ -1,24 +1,57 @@
 <script lang="ts" setup>
+import { ref } from 'vue'
 import { Icon } from '@iconify/vue'
 import { wallpapers } from '../apps'
+import { wallpaper } from '../prefs'
 
-defineProps<{ wallpaper: string }>()
-const emit = defineEmits<{
-    selectWallpaper: [src: string]
-}>()
+const customUrl = ref('')
+
+const applyUrl = () => {
+    const u = customUrl.value.trim()
+    if (/^https?:\/\//i.test(u) || u.startsWith('data:')) {
+        wallpaper.value = u
+        customUrl.value = ''
+    }
+}
+
+const onFile = (e: Event) => {
+    const file = (e.target as HTMLInputElement).files?.[0]
+    if (!file) return
+    const reader = new FileReader()
+    reader.onload = () => (wallpaper.value = String(reader.result))
+    reader.readAsDataURL(file)
+}
 </script>
 
 <template>
-    <div class="wallpaper-app h-full overflow-auto box-border p-4">
+    <div class="wallpaper-app h-full overflow-auto box-border p-4 flex flex-col gap-3">
+        <!-- 内置壁纸 -->
         <div class="grid grid-cols-2 gap-3">
-            <button v-for="wp in wallpapers" :key="wp.src" class="wp-item relative flex flex-col rounded-lg overflow-hidden text-left"
-                :class="{ active: wp.src === wallpaper }" @click="emit('selectWallpaper', wp.src)">
+            <button v-for="wp in wallpapers" :key="wp.src"
+                class="wp-item relative flex flex-col rounded-lg overflow-hidden text-left"
+                :class="{ active: wp.src === wallpaper }" @click="wallpaper = wp.src">
                 <img :src="wp.src" :alt="wp.name" class="thumb w-full h-24 object-cover" loading="lazy">
                 <div class="meta flex items-center gap-1.5 px-2.5 py-1.5">
                     <Icon v-if="wp.src === wallpaper" icon="mdi:check-circle" width="14" height="14" class="check shrink-0" />
                     <span class="name text-xs truncate">{{ wp.name }}</span>
                 </div>
             </button>
+        </div>
+
+        <!-- 自定义壁纸 -->
+        <div class="custom rounded-lg p-3 flex flex-col gap-2">
+            <div class="ctitle flex items-center gap-1.5 text-xs opacity-80 select-none">
+                <Icon icon="mdi:image-plus-outline" width="15" height="15" /> 自定义壁纸
+            </div>
+            <div class="flex items-center gap-2">
+                <input v-model="customUrl" placeholder="粘贴图片链接 https://…"
+                    class="cinput flex-1 min-w-0 h-8 px-2.5 rounded-md text-xs" @keydown.enter="applyUrl" />
+                <button class="cbtn px-2.5 h-8 rounded-md text-xs shrink-0" @click="applyUrl">应用</button>
+                <label class="cbtn flex items-center gap-1 px-2.5 h-8 rounded-md text-xs shrink-0 cursor-pointer">
+                    <Icon icon="mdi:upload" width="14" height="14" /> 上传图片
+                    <input type="file" accept="image/*" class="hidden" @change="onFile">
+                </label>
+            </div>
         </div>
     </div>
 </template>
@@ -52,6 +85,37 @@ const emit = defineEmits<{
 
         .check {
             color: #7ec1f5;
+        }
+    }
+}
+
+.custom {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+
+    .cinput {
+        background: rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        color: #fff;
+
+        &:focus {
+            border-color: rgba(120, 190, 255, 0.6);
+            outline: none;
+        }
+
+        &::placeholder {
+            color: rgba(255, 255, 255, 0.35);
+        }
+    }
+
+    .cbtn {
+        border: 1px solid rgba(170, 215, 255, 0.4);
+        color: #d5eaff;
+        transition: background 0.15s;
+
+        &:hover {
+            background: rgba(120, 185, 240, 0.22);
+            color: #fff;
         }
     }
 }

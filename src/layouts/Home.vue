@@ -1,8 +1,8 @@
 <script lang="ts" setup>
-import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { Icon } from '@iconify/vue'
-import { desktopApps, wallpaperApp, type AppConfig, type WinState } from '../apps'
-import SearchHub from '../components/SearchHub.vue'
+import { onMounted, onUnmounted, ref } from 'vue'
+import { wallpaperApp, settingsApp, aboutApp, type AppConfig, type WinState } from '../apps'
+import { wallpaper } from '../prefs'
+import CorePanel from '../components/CorePanel.vue'
 import AppWindow from '../components/AppWindow.vue'
 import StartMenu from '../components/StartMenu.vue'
 import Taskbar from '../components/Taskbar.vue'
@@ -12,26 +12,36 @@ const isMenuOpen = ref(false)
 const toggleStartMenu = () => (isMenuOpen.value = !isMenuOpen.value)
 const closeMenu = () => (isMenuOpen.value = false)
 
-/* ---------- 壁纸 ---------- */
-const wallpaper = ref('/blue.png')
-const openWallpaper = () => {
+/* ---------- 核心面板：点桌面打开，磨砂遮罩，Esc 关闭 ---------- */
+const panelOpen = ref(false)
+const openPanel = () => (panelOpen.value = true)
+const closePanel = () => (panelOpen.value = false)
+
+/* ---------- 待机 ---------- */
+const standby = ref(false)
+const enterStandby = () => {
     closeMenu()
-    launch(wallpaperApp)
+    closePanel()
+    standby.value = true
 }
-const selectWallpaper = (src: string) => (wallpaper.value = src)
+const wakeUp = () => (standby.value = false)
+
+/* ---------- 菜单启动项 ---------- */
+const openWallpaper = () => { closeMenu(); launch(wallpaperApp) }
+const openSettings = () => { closeMenu(); launch(settingsApp) }
+const openAbout = () => { closeMenu(); launch(aboutApp) }
 
 const onKeydown = (e: KeyboardEvent) => {
-    if (e.key === 'Escape') closeMenu()
+    if (e.key !== 'Escape') return
+    if (isMenuOpen.value) closeMenu()
+    else if (panelOpen.value) closePanel()
 }
 onMounted(() => window.addEventListener('keydown', onKeydown))
 onUnmounted(() => window.removeEventListener('keydown', onKeydown))
 
-/* ---------- 桌面图标 ---------- */
-const selectedIcon = ref<string | null>(null)
-
 /* ---------- 窗口系统 ---------- */
 let winSeq = 0
-let zTop = 10
+let zTop = 60
 const windows = ref<WinState[]>([])
 const activeId = ref<number | null>(null)
 
@@ -101,109 +111,127 @@ const closeWin = (id: number) => {
     windows.value = windows.value.filter(w => w.id !== id)
     if (activeId.value === id) activeId.value = null
 }
-
-const openDesktopIcon = (app: AppConfig) => {
-    selectedIcon.value = null
-    launch(app)
-}
-
-/** 桌面上是否没有可见窗口（决定中央搜索卡是否前置显示） */
-const hasVisibleWin = computed(() => windows.value.some(w => !w.minimized))
 </script>
 
 <template>
-    <div class="reks-screen flex flex-col w-full h-screen overflow-hidden relative" @click="closeMenu">
-        <!-- 桌面区 -->
-        <div class="reks-desktop w-full flex-1 overflow-hidden relative">
+    <div class="reks-screen flex flex-col w-full h-screen overflow-hidden relative">
+        <!-- 桌面区：纯壁纸，点击打开核心面板 -->
+        <div class="reks-desktop w-full flex-1 overflow-hidden relative" @click="openPanel">
             <div class="desktop-bg w-full h-full">
                 <img class="bg-img w-full h-full object-cover" :src="wallpaper" alt="wallpaper">
                 <div class="bg-shade absolute inset-0"></div>
             </div>
 
-            <!-- 桌面图标 -->
-            <div class="desktop-icons absolute left-1 top-1 flex flex-col gap-0.5" @click.stop
-                @pointerdown.stop>
-                <button v-for="app in desktopApps" :key="app.name"
-                    class="desk-icon flex flex-col items-center gap-1 w-[76px] py-1.5 rounded-md select-none"
-                    :class="{ selected: selectedIcon === app.name }"
-                    @click="selectedIcon = app.name" @dblclick="openDesktopIcon(app)">
-                    <Icon :icon="app.icon" width="34" height="34" class="drop-shadow" />
-                    <span class="label text-[11px] leading-tight text-center px-0.5 break-all">{{ app.name }}</span>
-                </button>
-            </div>
+            <!-- 磨砂遮罩 -->
+            <Transition name="frost">
+                <div v-if="panelOpen" class="frost absolute inset-0" @click.stop="closePanel"></div>
+            </Transition>
 
-            <!-- 中央搜索（无窗口时显示，作为起始页主入口） -->
-            <div class="center-hub absolute inset-0 flex items-center justify-center pointer-events-none">
-                <div class="hub-card w-[560px] rounded-xl pointer-events-auto" :class="{ dim: hasVisibleWin }">
-                    <div class="brand flex items-center justify-center gap-2 mt-1 mb-3 select-none">
-                        <Icon icon="logos:microsoft-windows-icon" width="22" height="22" />
-                        <span class="text-base tracking-wide font-medium">ReKindlers</span>
-                    </div>
-                    <SearchHub />
+            <!-- 核心面板 -->
+            <Transition name="panel">
+                <div v-if="panelOpen"
+                    class="panel-wrap absolute inset-0 flex items-center justify-center pointer-events-none pb-[52px]">
+                    <CorePanel class="pointer-events-auto" />
                 </div>
-            </div>
+            </Transition>
 
             <!-- 窗口 -->
-            <AppWindow v-for="w in windows" :key="w.id" :win="w" :active="activeId === w.id" :wallpaper="wallpaper"
+            <AppWindow v-for="w in windows" :key="w.id" :win="w" :active="activeId === w.id"
                 @focus="activateWin(w.id)" @minimize="minimizeWin(w.id)" @toggle-max="toggleMaxWin(w.id)"
-                @close="closeWin(w.id)" @select-wallpaper="selectWallpaper" />
+                @close="closeWin(w.id)" />
         </div>
 
         <!-- 开始菜单 -->
-        <StartMenu :visible="isMenuOpen" @launch="launch" @close="closeMenu" @open-wallpaper="openWallpaper" />
+        <StartMenu :visible="isMenuOpen" @open-wallpaper="openWallpaper" @open-settings="openSettings"
+            @open-about="openAbout" @standby="enterStandby" />
 
         <!-- 任务栏 -->
-        <Taskbar :windows="windows" :active-id="activeId" @toggle-start="toggleStartMenu"
-            @activate="activateWin" />
+        <Taskbar :windows="windows" :active-id="activeId" @toggle-start="toggleStartMenu" @activate="activateWin" />
+
+        <!-- 待机遮罩 -->
+        <Transition name="fade">
+            <div v-if="standby"
+                class="standby fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 cursor-pointer select-none"
+                @click.stop="wakeUp">
+                <div class="led w-3 h-3 rounded-full"></div>
+                <div class="hint text-xs tracking-widest">待机中 · 点击任意位置唤醒</div>
+            </div>
+        </Transition>
     </div>
 </template>
 
 <style lang="scss" scoped>
 .bg-shade {
+    pointer-events: none;
     background: radial-gradient(ellipse at center, transparent 40%, rgba(0, 10, 30, 0.35) 100%);
 }
 
-.desk-icon {
+.frost {
+    background: rgba(8, 16, 30, 0.25);
+    backdrop-filter: blur(20px) saturate(1.25);
+}
+
+.panel-wrap {
+    z-index: 5;
+}
+
+.standby {
+    background: #000;
     color: #fff;
 
-    .label {
-        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 4px rgba(0, 0, 0, 0.6);
+    .led {
+        background: #6cf;
+        box-shadow: 0 0 14px #6cf;
+        animation: breathe 2.4s ease-in-out infinite;
     }
 
-    &:hover {
-        background: rgba(120, 185, 240, 0.22);
-        outline: 1px solid rgba(160, 210, 255, 0.35);
-    }
-
-    &.selected {
-        background: rgba(90, 150, 215, 0.35);
-        outline: 1px solid rgba(170, 215, 255, 0.5);
+    .hint {
+        opacity: 0.55;
     }
 }
 
-.center-hub {
-    padding-bottom: 60px;
+@keyframes breathe {
+
+    0%,
+    100% {
+        opacity: 0.25;
+        transform: scale(0.9);
+    }
+
+    50% {
+        opacity: 1;
+        transform: scale(1.05);
+    }
 }
 
-.hub-card {
-    padding: 20px 22px;
-    background:
-        linear-gradient(180deg, rgba(30, 55, 85, 0.62), rgba(14, 28, 50, 0.68));
-    border: 1px solid rgba(170, 215, 255, 0.35);
-    border-radius: 12px;
-    box-shadow: 0 10px 36px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.22);
-    backdrop-filter: blur(26px) saturate(1.35);
-    transition: opacity 0.3s, transform 0.3s;
+.frost-enter-active,
+.frost-leave-active {
+    transition: opacity 0.3s ease;
+}
 
-    &.dim {
-        opacity: 0;
-        transform: scale(0.96);
-        pointer-events: none;
-    }
+.frost-enter-from,
+.frost-leave-to {
+    opacity: 0;
+}
 
-    .brand {
-        color: rgba(255, 255, 255, 0.9);
-        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
-    }
+.panel-enter-active,
+.panel-leave-active {
+    transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.panel-enter-from,
+.panel-leave-to {
+    opacity: 0;
+    transform: scale(0.96);
+}
+
+.fade-enter-active,
+.fade-leave-active {
+    transition: opacity 0.5s ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+    opacity: 0;
 }
 </style>
