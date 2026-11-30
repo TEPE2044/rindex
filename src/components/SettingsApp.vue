@@ -1,14 +1,96 @@
 <script lang="ts" setup>
 import { ref } from 'vue'
 import { Icon } from '@iconify/vue'
-import { searchEngines } from '../apps'
-import { engineIdx, resetLinks, username } from '../prefs'
+import { searchEngines, type UserLink } from '../apps'
+import { engineIdx, groups, links, resetLinks, username, wallpaper, wallpaperFit } from '../prefs'
 
 const resetHint = ref(false)
 const onReset = () => {
     resetLinks()
     resetHint.value = true
     window.setTimeout(() => (resetHint.value = false), 2000)
+}
+
+/* ---------- 配置导出 / 导入 ---------- */
+const importHint = ref('')
+const importErr = ref(false)
+let hintTimer: number | undefined
+const flashHint = (msg: string, err = false) => {
+    importErr.value = err
+    importHint.value = msg
+    window.clearTimeout(hintTimer)
+    hintTimer = window.setTimeout(() => (importHint.value = ''), 2500)
+}
+
+const exportConfig = () => {
+    const payload = {
+        app: 'rindex-config',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        data: {
+            links: links.value,
+            groups: groups.value,
+            wallpaper: wallpaper.value,
+            wallpaperFit: wallpaperFit.value,
+            username: username.value,
+            engineIdx: engineIdx.value,
+        },
+    }
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(blob)
+    a.download = `rindex-config-${new Date().toISOString().slice(0, 10)}.json`
+    a.click()
+    URL.revokeObjectURL(a.href)
+    flashHint('已导出')
+}
+
+const applyData = (d: Record<string, unknown>) => {
+    if (Array.isArray(d.links)) {
+        links.value = d.links
+            .filter((l): l is Record<string, unknown> => !!l && typeof l === 'object' && typeof l.name === 'string' && typeof l.url === 'string')
+            .map((l, i) => ({
+                id: typeof l.id === 'string' ? l.id : `i${Date.now().toString(36)}${i}`,
+                name: l.name,
+                url: l.url,
+                group: typeof l.group === 'string' && l.group ? l.group : '常用',
+                ...(l.locked ? { locked: true } : {}),
+            })) as UserLink[]
+    }
+    if (Array.isArray(d.groups) && d.groups.length && d.groups.every(g => typeof g === 'string')) {
+        groups.value = d.groups as string[]
+    }
+    if (typeof d.wallpaper === 'string' && d.wallpaper) {
+        const w = d.wallpaper
+        wallpaper.value = w.startsWith('/') && !w.startsWith('//') ? '.' + w : w
+    }
+    if (typeof d.wallpaperFit === 'string' && ['cover', 'contain', 'fill', 'center', 'tile'].includes(d.wallpaperFit)) {
+        wallpaperFit.value = d.wallpaperFit as typeof wallpaperFit.value
+    }
+    if (typeof d.username === 'string' && d.username) username.value = d.username
+    if (typeof d.engineIdx === 'number' && Number.isInteger(d.engineIdx) && d.engineIdx >= 0 && d.engineIdx < searchEngines.length) {
+        engineIdx.value = d.engineIdx
+    }
+}
+
+const onImportFile = (e: Event) => {
+    const input = e.target as HTMLInputElement
+    const file = input.files?.[0]
+    input.value = ''
+    if (!file) return
+    const reader = new FileReader()
+    reader.onload = () => {
+        try {
+            const parsed = JSON.parse(String(reader.result)) as { data?: Record<string, unknown> }
+            const d = (parsed && typeof parsed === 'object' ? parsed.data ?? parsed : null) as Record<string, unknown> | null
+            if (!d || typeof d !== 'object') throw new Error('bad')
+            applyData(d)
+            flashHint('已导入')
+        } catch {
+            flashHint('导入失败：不是有效的配置文件', true)
+        }
+    }
+    reader.readAsText(file)
 }
 </script>
 
@@ -18,8 +100,7 @@ const onReset = () => {
             <div class="label flex items-center gap-1.5 text-[13px] mb-1.5">
                 <Icon icon="mdi:account-outline" width="16" height="16" /> 用户名
             </div>
-            <input v-model="username" class="inp w-full h-9 px-3 rounded-md text-[13px]"
-                placeholder="开始菜单显示的名字" />
+            <input v-model="username" class="inp w-full h-9 px-3 rounded-md text-[13px]" placeholder="开始菜单显示的名字" />
         </div>
 
         <div class="row">
@@ -36,38 +117,58 @@ const onReset = () => {
                 <Icon icon="mdi:link-variant" width="16" height="16" /> 快捷链接
             </div>
             <div class="flex items-center gap-2.5">
-                <button class="reset-btn flex items-center gap-1.5 px-3.5 h-9 rounded-md text-[13px]" @click="onReset">
+                <button class="btn flex items-center gap-1.5 px-3.5 h-9 rounded-md text-[13px]" @click="onReset">
                     <Icon icon="mdi:restore" width="15" height="15" /> 恢复默认链接
                 </button>
                 <span v-if="resetHint" class="hint text-[13px]">已恢复</span>
             </div>
         </div>
 
+        <div class="row">
+            <div class="label flex items-center gap-1.5 text-[13px] mb-1.5">
+                <Icon icon="mdi:database-export-outline" width="16" height="16" /> 配置备份
+            </div>
+            <div class="flex items-center gap-2.5 flex-wrap">
+                <button class="btn flex items-center gap-1.5 px-3.5 h-9 rounded-md text-[13px]" @click="exportConfig">
+                    <Icon icon="mdi:export" width="15" height="15" /> 导出配置
+                </button>
+                <label class="btn flex items-center gap-1.5 px-3.5 h-9 rounded-md text-[13px] cursor-pointer">
+                    <Icon icon="mdi:import" width="15" height="15" /> 导入配置
+                    <input type="file" accept=".json,application/json" class="hidden" @change="onImportFile">
+                </label>
+                <span v-if="importHint" class="hint text-[13px]" :class="{ err: importErr }">{{ importHint }}</span>
+            </div>
+            <div class="text-xs mt-2 leading-5">
+                导出为 JSON 文件，包含链接、分组、壁纸与个性化设置；更新版本后可随时导入恢复。
+            </div>
+        </div>
+
         <div class="foot text-xs mt-auto leading-5">
-            所有设置与链接均保存在浏览器本地（localStorage），刷新不丢失。
+            所有设置均保存在浏览器本地（localStorage），刷新不丢失。
         </div>
     </div>
 </template>
 
 <style lang="scss" scoped>
 .label {
-    color: #35506a;
+    color: #24506f;
     font-weight: 600;
 }
 
 .inp {
-    background: #fff;
-    border: 1px solid #a9bdd0;
-    color: #1f3345;
-    box-shadow: inset 0 1px 2px rgba(30, 60, 90, 0.08);
+    background: rgba(255, 255, 255, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    color: #12395c;
+    box-shadow: inset 0 1px 2px rgba(30, 60, 90, 0.1), 0 1px 0 rgba(255, 255, 255, 0.5);
 
     &:focus {
-        border-color: #5a94d4;
+        border-color: rgba(255, 255, 255, 0.95);
         outline: none;
+        box-shadow: 0 0 6px rgba(120, 180, 240, 0.5);
     }
 
     &::placeholder {
-        color: #9aacbd;
+        color: #6c8ba5;
     }
 
     option {
@@ -76,24 +177,28 @@ const onReset = () => {
     }
 }
 
-.reset-btn {
-    background: linear-gradient(180deg, #f6f9fc, #dde9f4);
-    border: 1px solid #9db8cf;
-    color: #24507c;
-    box-shadow: inset 0 1px 0 #fff;
+.btn {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.16));
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    color: #17456e;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
     transition: all 0.15s;
 
     &:hover {
-        background: linear-gradient(180deg, #e6f0fa, #cfe0f0);
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.3));
     }
 }
 
 .hint {
     color: #1e7d46;
     font-weight: 600;
+
+    &.err {
+        color: #b3261e;
+    }
 }
 
 .foot {
-    color: #7c8fa0;
+    color: #3d6485;
 }
 </style>
