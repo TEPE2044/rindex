@@ -83,15 +83,19 @@ export interface UserLink {
     name: string
     url: string
     group: string
+    /** 锁定的默认链接：不可删除 */
+    locked?: boolean
 }
 
 /** 分组名（默认仅一个分组，可在核心面板中增删） */
 export const linkGroups = ['常用']
 
-const mk = (id: string, name: string, url: string, group: string): UserLink => ({ id, name, url, group })
+const mk = (id: string, name: string, url: string, group: string, locked = false): UserLink =>
+    ({ id, name, url, group, ...(locked ? { locked } : {}) })
 
-/** 默认快捷链接（首次使用载入，可在核心面板增删） */
+/** 默认快捷链接（首次使用载入；三个默认项锁定不可删除） */
 export const defaultLinks: UserLink[] = [
-    mk('c1', '网易云音乐', 'https://music.163.com/st/webplayer', '常用'),
-    mk('c2', 'B站', 'https://www.bilibili.com', '常用'),
+    mk('c1', '网易云音乐', 'https://music.163.com/st/webplayer', '常用', true),
+    mk('c2', 'B站', 'https://www.bilibili.com', '常用', true),
+    mk('c3', 'GitHub', 'https://github.com/', '常用', true),
 ]

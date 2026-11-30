@@ -229,7 +229,7 @@ const doSearch = () => {
                                 class="fallback w-11 h-11 rounded-md flex items-center justify-center text-lg font-bold">{{ l.name.slice(0, 1) }}</span>
                             <span class="tile-name text-[13px] text-center px-1 w-full truncate">{{ l.name }}</span>
                         </a>
-                        <button v-if="editing"
+                        <button v-if="editing && !l.locked"
                             class="del absolute top-1.5 right-1.5 w-5.5 h-5.5 rounded-full flex items-center justify-center"
                             title="删除" @click="removeLink(l)">
                             <Icon icon="mdi:close" width="13" height="13" />

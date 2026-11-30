@@ -7,8 +7,8 @@ const KEY = {
     wallpaperFit: 'reks-wallpaper-fit',
     username: 'reks-username',
     engine: 'reks-engine',
-    links: 'reks-links-v2',
-    groups: 'reks-groups-v2',
+    links: 'reks-links-v3',
+    groups: 'reks-groups-v3',
 }
 
 function load<T>(key: string, fallback: T): T {
