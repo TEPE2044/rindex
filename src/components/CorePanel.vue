@@ -1,11 +1,11 @@
 <script lang="ts" setup>
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import { Icon } from '@iconify/vue'
-import { linkGroups, searchEngines, type UserLink } from '../apps'
-import { engineIdx, links } from '../prefs'
+import { searchEngines, type UserLink } from '../apps'
+import { engineIdx, groups, links } from '../prefs'
 
 /* ---------- 分组导航（模拟资源管理器前进/后退） ---------- */
-const activeGroup = ref(linkGroups[0]!)
+const activeGroup = ref(groups.value[0] ?? '')
 const history = ref<string[]>([activeGroup.value])
 const histIdx = ref(0)
 
@@ -35,11 +35,14 @@ const editing = ref(false)
 const showDialog = ref(false)
 const formName = ref('')
 const formUrl = ref('')
-const formGroup = ref(linkGroups[0]!)
+const formGroup = ref(groups.value[0] ?? '')
 
 const toggleEdit = () => {
     editing.value = !editing.value
-    if (!editing.value) showDialog.value = false
+    if (!editing.value) {
+        showDialog.value = false
+        renaming.value = null
+    }
 }
 
 const openDialog = () => {
@@ -61,6 +64,57 @@ const addLink = () => {
 
 const removeLink = (l: UserLink) => {
     links.value = links.value.filter(x => x.id !== l.id)
+}
+
+/* ---------- 分组管理（编辑模式下新建/重命名/删除） ---------- */
+const renaming = ref<string | null>(null)
+const renameVal = ref('')
+const renameInput = ref<HTMLInputElement | null>(null)
+
+const startRename = (g: string) => {
+    if (!editing.value) return
+    renaming.value = g
+    renameVal.value = g
+    nextTick(() => {
+        const el = Array.isArray(renameInput.value) ? renameInput.value[0] : renameInput.value
+        el?.focus()
+        el?.select()
+    })
+}
+
+const saveRename = (oldName: string) => {
+    if (renaming.value !== oldName) return
+    const name = renameVal.value.trim()
+    renaming.value = null
+    if (!name || name === oldName) return
+    if (groups.value.includes(name)) return
+    groups.value = groups.value.map(g => (g === oldName ? name : g))
+    links.value = links.value.map(l => (l.group === oldName ? { ...l, group: name } : l))
+    history.value = history.value.map(h => (h === oldName ? name : h))
+    activeGroup.value = name
+}
+
+const cancelRename = () => (renaming.value = null)
+
+const removeGroup = (g: string) => {
+    if (countIn(g) > 0) return
+    groups.value = groups.value.filter(x => x !== g)
+    history.value = history.value.filter(h => h !== g)
+    if (activeGroup.value === g) {
+        activeGroup.value = groups.value[0] ?? ''
+        histIdx.value = Math.max(0, history.value.lastIndexOf(activeGroup.value))
+    }
+}
+
+const addGroup = () => {
+    let name = '新分组'
+    let n = 2
+    while (groups.value.includes(name)) name = `新分组${n++}`
+    groups.value = [...groups.value, name]
+    activeGroup.value = name
+    history.value = history.value.slice(0, histIdx.value + 1).concat(name)
+    histIdx.value++
+    startRename(name)
 }
 
 /* ---------- favicon：gstatic 国内可用，失败回退首字母 ---------- */
@@ -120,12 +174,33 @@ const doSearch = () => {
         <div class="body flex flex-1 overflow-hidden">
             <div class="sidebar w-40 py-2.5 flex flex-col gap-1 overflow-auto shrink-0">
                 <div class="side-title px-3.5 pb-1.5 text-xs font-semibold tracking-wider select-none">收藏夹</div>
-                <button v-for="g in linkGroups" :key="g"
-                    class="side-item flex items-center gap-2 mx-1.5 px-3 py-2 rounded-md text-[13px]"
-                    :class="{ active: g === activeGroup }" @click="navigate(g)">
-                    <Icon icon="mdi:folder" width="18" height="18" class="shrink-0 folder" />
-                    <span class="flex-1 text-left truncate">{{ g }}</span>
-                    <span class="count text-xs">{{ countIn(g) }}</span>
+                <div v-for="g in groups" :key="g" class="side-row mx-1.5" :class="{ active: g === activeGroup }">
+                    <template v-if="renaming === g">
+                        <input ref="renameInput" v-model="renameVal" class="rename-inp flex-1 min-w-0 mx-1 my-1 px-2 h-7 rounded-md text-[13px]"
+                            @keydown.enter="saveRename(g)" @keydown.esc.prevent="cancelRename" @blur="saveRename(g)" />
+                    </template>
+                    <template v-else>
+                        <button class="side-item flex items-center gap-2 px-3 py-2 text-[13px] flex-1 min-w-0"
+                            :title="g" @click="navigate(g)">
+                            <Icon icon="mdi:folder" width="18" height="18" class="shrink-0 folder" />
+                            <span class="flex-1 text-left truncate">{{ g }}</span>
+                            <span v-if="!(editing && countIn(g) === 0)" class="count text-xs">{{ countIn(g) }}</span>
+                        </button>
+                        <span v-if="editing" class="grp-tools flex items-center pr-1 gap-0.5 shrink-0">
+                            <button class="gtool w-[22px] h-[22px] rounded flex items-center justify-center" title="重命名分组"
+                                @click.stop="startRename(g)">
+                                <Icon icon="mdi:pencil-outline" width="14" height="14" />
+                            </button>
+                            <button v-if="countIn(g) === 0" class="gtool w-[22px] h-[22px] rounded flex items-center justify-center"
+                                title="删除分组" @click.stop="removeGroup(g)">
+                                <Icon icon="mdi:trash-can-outline" width="14" height="14" />
+                            </button>
+                        </span>
+                    </template>
+                </div>
+                <button v-if="editing" class="add-group mx-1.5 mt-1 flex items-center justify-center gap-1.5 py-2 rounded-md text-[13px] border border-dashed"
+                    @click="addGroup">
+                    <Icon icon="mdi:plus" width="15" height="15" /> 新建分组
                 </button>
             </div>
 
@@ -160,7 +235,7 @@ const doSearch = () => {
         <div class="status flex items-center gap-2.5 px-3.5 h-8 text-xs select-none">
             <span>{{ shown.length }} 个项目</span>
             <span class="sep">|</span>
-            <span class="opacity-80 truncate">{{ editing ? '编辑模式：点「添加快捷方式」新增，图标右上角可删除' : '单击图标打开网站，点「编辑」管理快捷方式' }}</span>
+            <span class="opacity-80 truncate">{{ editing ? '编辑模式：双击/铅笔重命名分组，可新建分组、删除空分组' : '单击图标打开网站，点「编辑」管理快捷方式与分组' }}</span>
             <div class="flex-1"></div>
             <button v-if="editing"
                 class="add-btn flex items-center gap-1 px-3 h-7 rounded text-xs font-medium" @click="openDialog">
@@ -190,7 +265,7 @@ const doSearch = () => {
                         <div>
                             <div class="dlabel mb-1.5">分组</div>
                             <select v-model="formGroup" class="dinp w-full h-9 px-2.5 rounded-md text-sm cursor-pointer">
-                                <option v-for="g in linkGroups" :key="g" :value="g">{{ g }}</option>
+                                <option v-for="g in groups" :key="g" :value="g">{{ g }}</option>
                             </select>
                         </div>
                     </div>
@@ -321,20 +396,45 @@ const doSearch = () => {
     color: #6d86a0;
 }
 
-.side-item {
-    color: #274560;
+.side-row {
+    display: flex;
+    align-items: center;
     border: 1px solid transparent;
+    border-radius: 6px;
     transition: background 0.15s;
 
     &:hover {
         background: #dbe9f6;
+
+        .grp-tools {
+            opacity: 1;
+        }
     }
 
     &.active {
         background: linear-gradient(180deg, #dcebfa, #b9d7f2);
         border-color: #8fbcdf;
+
+        .side-item {
+            color: #123c63;
+            font-weight: 600;
+        }
+
+        .grp-tools {
+            opacity: 1;
+        }
+    }
+}
+
+.side-item {
+    color: #274560;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition: color 0.15s;
+
+    &:hover {
         color: #123c63;
-        font-weight: 600;
     }
 
     .folder {
@@ -344,6 +444,50 @@ const doSearch = () => {
 
     .count {
         color: #6d86a0;
+    }
+}
+
+.grp-tools {
+    opacity: 0;
+    transition: opacity 0.15s;
+}
+
+.gtool {
+    color: #6d86a0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    transition: all 0.15s;
+
+    &:hover {
+        color: #24507c;
+        background: rgba(36, 80, 124, 0.12);
+    }
+}
+
+.rename-inp {
+    background: #fff;
+    border: 1px solid #8fbcdf;
+    color: #1f3345;
+
+    &:focus {
+        outline: none;
+        border-color: #5a94d4;
+        box-shadow: 0 0 4px rgba(90, 148, 212, 0.45);
+    }
+}
+
+.add-group {
+    background: transparent;
+    border-color: #b5c9db;
+    color: #4a627a;
+    cursor: pointer;
+    transition: all 0.15s;
+
+    &:hover {
+        background: rgba(36, 80, 124, 0.08);
+        border-color: #8fbcdf;
+        color: #24507c;
     }
 }
 

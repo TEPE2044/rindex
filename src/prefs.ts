@@ -1,6 +1,6 @@
 /** 用户偏好与链接数据的响应式存储，持久化到 localStorage */
 import { ref, watch } from 'vue'
-import { defaultLinks, wallpapers, type UserLink } from './apps'
+import { defaultLinks, linkGroups, wallpapers, type UserLink } from './apps'
 
 const KEY = {
     wallpaper: 'reks-wallpaper',
@@ -8,6 +8,7 @@ const KEY = {
     username: 'reks-username',
     engine: 'reks-engine',
     links: 'reks-links-v1',
+    groups: 'reks-groups-v1',
 }
 
 function load<T>(key: string, fallback: T): T {
@@ -48,7 +49,12 @@ watch(engineIdx, v => persist(KEY.engine, v))
 export const links = ref<UserLink[]>(load(KEY.links, defaultLinks))
 watch(links, v => persist(KEY.links, v), { deep: true })
 
-/** 恢复默认链接 */
+/** 分组列表（核心面板可编辑） */
+export const groups = ref<string[]>(load(KEY.groups, [...linkGroups]))
+watch(groups, v => persist(KEY.groups, v), { deep: true })
+
+/** 恢复默认链接与分组 */
 export const resetLinks = () => {
     links.value = defaultLinks.map(l => ({ ...l }))
+    groups.value = [...linkGroups]
 }
