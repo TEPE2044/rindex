@@ -1,6 +1,6 @@
 /** 用户偏好与链接数据的响应式存储，持久化到 localStorage */
 import { ref, watch } from 'vue'
-import { defaultLinks, linkGroups, wallpapers, type UserLink } from './apps'
+import { defaultLinks, linkGroups, type UserLink } from './apps'
 
 const KEY = {
     wallpaper: 'reks-wallpaper',
@@ -28,8 +28,15 @@ function persist(key: string, value: unknown) {
     }
 }
 
+/** 历史存储的壁纸路径可能是根绝对形式（/blue.png），统一迁移为相对路径以兼容 file:// 直开 */
+function normalizeWallpaper(v: unknown): string {
+    if (typeof v !== 'string') return './blue.png'
+    if (v.startsWith('/') && !v.startsWith('//')) return '.' + v
+    return v
+}
+
 /** 当前壁纸（内置 src / 图片 URL / 本地上传的 dataURL） */
-export const wallpaper = ref(load(KEY.wallpaper, wallpapers[0]!.src))
+export const wallpaper = ref(normalizeWallpaper(load(KEY.wallpaper, './blue.png')))
 watch(wallpaper, v => persist(KEY.wallpaper, v))
 
 /** 壁纸显示方式（同 Win7 桌面背景的五种方式） */

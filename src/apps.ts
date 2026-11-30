@@ -71,10 +71,10 @@ export interface Wallpaper {
 }
 
 export const wallpapers: Wallpaper[] = [
-    { name: '蔚蓝', src: '/blue.png' },
-    { name: 'Vista', src: '/vista.png' },
-    { name: '水珠 Aero', src: '/wp-aero.jpg' },
-    { name: '日光之城', src: '/wp-solar.jpg' },
+    { name: '蔚蓝', src: './blue.png' },
+    { name: 'Vista', src: './vista.png' },
+    { name: '水珠 Aero', src: './wp-aero.jpg' },
+    { name: '日光之城', src: './wp-solar.jpg' },
 ]
 
 /** 可编辑的快捷链接（核心面板使用，持久化到 localStorage） */
