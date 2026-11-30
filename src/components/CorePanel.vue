@@ -314,22 +314,23 @@ const doSearch = () => {
 .core-panel {
     width: min(940px, 94vw);
     height: min(640px, 88vh);
-    background: #f4f8fc;
-    border: 1px solid rgba(170, 215, 255, 0.65);
-    outline: 1px solid rgba(20, 45, 75, 0.55);
-    box-shadow: 0 18px 56px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    background: linear-gradient(180deg, rgba(216, 237, 250, 0.52), rgba(182, 212, 238, 0.6));
+    backdrop-filter: blur(26px) saturate(1.55);
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    outline: 1px solid rgba(21, 52, 84, 0.45);
+    box-shadow: 0 18px 56px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.65);
 }
 
 .toolbar {
-    background: linear-gradient(180deg, #f8fbfe 0%, #e4eef8 55%, #d7e5f3 100%);
-    border-bottom: 1px solid #bcd0e2;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0.1) 55%, rgba(126, 176, 216, 0.18) 100%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.4);
 }
 
 .nav-btn {
-    background: linear-gradient(180deg, #f2f7fc, #d5e4f2);
-    border: 1px solid #9db8cf;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0.12));
+    border: 1px solid rgba(255, 255, 255, 0.6);
     color: #5b7f9e;
-    box-shadow: inset 0 1px 0 #fff;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
     transition: all 0.15s;
 
     &.enabled {
@@ -353,10 +354,10 @@ const doSearch = () => {
 }
 
 .engine-select {
-    background: #fff;
-    border: 1px solid #a9bdd0;
+    background: rgba(255, 255, 255, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.65);
     color: #24507c;
-    box-shadow: inset 0 1px 2px rgba(30, 60, 90, 0.08);
+    box-shadow: inset 0 1px 2px rgba(30, 60, 90, 0.08), 0 1px 0 rgba(255, 255, 255, 0.4);
 
     select {
         color: #24507c;
@@ -369,20 +370,20 @@ const doSearch = () => {
 }
 
 .addr {
-    background: #fff;
-    border: 1px solid #a9bdd0;
-    box-shadow: inset 0 1px 2px rgba(30, 60, 90, 0.08);
+    background: rgba(255, 255, 255, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    box-shadow: inset 0 1px 2px rgba(30, 60, 90, 0.08), 0 1px 0 rgba(255, 255, 255, 0.4);
 
     &:focus-within {
-        border-color: #5a94d4;
-        box-shadow: inset 0 1px 2px rgba(30, 60, 90, 0.08), 0 0 5px rgba(90, 148, 212, 0.45);
+        border-color: rgba(255, 255, 255, 0.95);
+        box-shadow: inset 0 1px 2px rgba(30, 60, 90, 0.08), 0 0 6px rgba(120, 180, 240, 0.55);
     }
 
     input {
         color: #1f3345;
 
         &::placeholder {
-            color: #8ba0b3;
+            color: #5f7f9c;
         }
     }
 }
@@ -399,14 +400,14 @@ const doSearch = () => {
 }
 
 .edit-btn {
-    background: linear-gradient(180deg, #f2f7fc, #dde9f4);
-    border: 1px solid #9db8cf;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0.12));
+    border: 1px solid rgba(255, 255, 255, 0.6);
     color: #24507c;
-    box-shadow: inset 0 1px 0 #fff;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
     transition: all 0.15s;
 
     &:hover {
-        background: linear-gradient(180deg, #e6f0fa, #cfe0f0);
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.28));
     }
 
     &.on {
@@ -418,12 +419,12 @@ const doSearch = () => {
 }
 
 .sidebar {
-    background: linear-gradient(180deg, #f0f6fb, #e5eef6);
-    border-right: 1px solid #cddceb;
+    background: rgba(255, 255, 255, 0.14);
+    border-right: 1px solid rgba(255, 255, 255, 0.35);
 }
 
 .side-title {
-    color: #6d86a0;
+    color: #4a6c88;
 }
 
 .side-row {
@@ -434,7 +435,7 @@ const doSearch = () => {
     transition: background 0.15s;
 
     &:hover {
-        background: #dbe9f6;
+        background: rgba(255, 255, 255, 0.32);
 
         .grp-tools {
             opacity: 1;
@@ -442,11 +443,12 @@ const doSearch = () => {
     }
 
     &.active {
-        background: linear-gradient(180deg, #dcebfa, #b9d7f2);
-        border-color: #8fbcdf;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.34));
+        border-color: rgba(255, 255, 255, 0.75);
+        box-shadow: 0 1px 3px rgba(30, 70, 110, 0.12);
 
         .side-item {
-            color: #123c63;
+            color: #0f3257;
             font-weight: 600;
         }
 
@@ -457,14 +459,14 @@ const doSearch = () => {
 }
 
 .side-item {
-    color: #274560;
+    color: #1c4260;
     background: transparent;
     border: none;
     cursor: pointer;
     transition: color 0.15s;
 
     &:hover {
-        color: #123c63;
+        color: #0f3257;
     }
 
     .folder {
@@ -473,7 +475,7 @@ const doSearch = () => {
     }
 
     .count {
-        color: #6d86a0;
+        color: #52718d;
     }
 }
 
@@ -483,56 +485,58 @@ const doSearch = () => {
 }
 
 .gtool {
-    color: #6d86a0;
+    color: #52718d;
     border: none;
     background: transparent;
     cursor: pointer;
     transition: all 0.15s;
 
     &:hover {
-        color: #24507c;
-        background: rgba(36, 80, 124, 0.12);
+        color: #17456e;
+        background: rgba(255, 255, 255, 0.45);
     }
 }
 
 .rename-inp {
-    background: #fff;
-    border: 1px solid #8fbcdf;
-    color: #1f3345;
+    background: rgba(255, 255, 255, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    color: #12395c;
 
     &:focus {
         outline: none;
-        border-color: #5a94d4;
-        box-shadow: 0 0 4px rgba(90, 148, 212, 0.45);
+        border-color: rgba(255, 255, 255, 1);
+        box-shadow: 0 0 5px rgba(120, 180, 240, 0.55);
     }
 }
 
 .add-group {
-    background: transparent;
-    border-color: #b5c9db;
-    color: #4a627a;
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.5);
+    color: #33607f;
+    border-style: dashed;
     cursor: pointer;
     transition: all 0.15s;
 
     &:hover {
-        background: rgba(36, 80, 124, 0.08);
-        border-color: #8fbcdf;
-        color: #24507c;
+        background: rgba(255, 255, 255, 0.3);
+        border-color: rgba(255, 255, 255, 0.8);
+        color: #17456e;
     }
 }
 
 .main {
-    background: #f7fafd;
+    background: transparent;
 }
 
 .tile {
-    color: #21415e;
+    color: #16405f;
     border: 1px solid transparent;
     transition: all 0.15s;
 
     &:hover {
-        background: #e1eefb;
-        border-color: #a5c8e8;
+        background: rgba(255, 255, 255, 0.42);
+        border-color: rgba(255, 255, 255, 0.65);
+        box-shadow: 0 1px 4px rgba(30, 70, 110, 0.12);
     }
 
     .fallback {
@@ -556,16 +560,16 @@ const doSearch = () => {
 }
 
 .empty {
-    color: #7c93a8;
+    color: #4a6c88;
 }
 
 .status {
-    background: linear-gradient(180deg, #eef4fa, #e2ebf4);
-    border-top: 1px solid #cddceb;
-    color: #3a5871;
+    background: rgba(255, 255, 255, 0.18);
+    border-top: 1px solid rgba(255, 255, 255, 0.4);
+    color: #24506f;
 
     .sep {
-        color: #9db2c4;
+        color: #6c8ba5;
     }
 }
 
@@ -587,10 +591,11 @@ const doSearch = () => {
 }
 
 .dlg {
-    background: #f6f9fc;
-    border: 1px solid #8fbcdf;
-    outline: 1px solid rgba(20, 45, 75, 0.45);
-    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    background: rgba(238, 247, 253, 0.92);
+    backdrop-filter: blur(20px) saturate(1.4);
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    outline: 1px solid rgba(21, 52, 84, 0.4);
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
 
 .dlg-title {
@@ -601,30 +606,30 @@ const doSearch = () => {
 }
 
 .dlg-body {
-    background: #fff;
-    border-bottom: 1px solid #dbe5ee;
+    background: rgba(255, 255, 255, 0.6);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.6);
 }
 
 .dlabel {
-    color: #35506a;
+    color: #24506f;
     font-weight: 600;
     font-size: 12px;
 }
 
 .dinp {
-    background: #fff;
-    border: 1px solid #a9bdd0;
-    color: #1f3345;
+    background: rgba(255, 255, 255, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    color: #12395c;
     box-shadow: inset 0 1px 2px rgba(30, 60, 90, 0.08);
 
     &:focus {
-        border-color: #5a94d4;
+        border-color: rgba(255, 255, 255, 1);
         outline: none;
-        box-shadow: inset 0 1px 2px rgba(30, 60, 90, 0.08), 0 0 5px rgba(90, 148, 212, 0.45);
+        box-shadow: inset 0 1px 2px rgba(30, 60, 90, 0.08), 0 0 6px rgba(120, 180, 240, 0.5);
     }
 
     &::placeholder {
-        color: #9aacbd;
+        color: #6c8ba5;
     }
 
     option {

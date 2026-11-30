@@ -85,22 +85,27 @@ const style = computed(() => props.win.maximized
 <style lang="scss" scoped>
 .aero-win {
     background:
-        linear-gradient(180deg, rgba(28, 48, 72, 0.92), rgba(14, 26, 44, 0.94));
-    border: 1px solid rgba(170, 215, 255, 0.35);
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.22);
-    backdrop-filter: blur(24px) saturate(1.3);
+        linear-gradient(180deg, rgba(216, 237, 250, 0.6), rgba(182, 212, 238, 0.68));
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    outline: 1px solid rgba(21, 52, 84, 0.45);
+    box-shadow: 0 14px 44px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(26px) saturate(1.5);
 
     &.minimized {
         display: none;
     }
 
     &:not(.active) {
-        border-color: rgba(255, 255, 255, 0.18);
-        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+        background: linear-gradient(180deg, rgba(206, 226, 242, 0.48), rgba(178, 205, 228, 0.52));
+        box-shadow: 0 8px 26px rgba(0, 0, 0, 0.3);
 
         .titlebar {
             .title {
-                color: rgba(255, 255, 255, 0.72);
+                color: rgba(16, 49, 79, 0.55);
+            }
+
+            .ctrl-btn {
+                color: rgba(16, 49, 79, 0.5);
             }
         }
     }
@@ -108,21 +113,20 @@ const style = computed(() => props.win.maximized
 
 .titlebar {
     background: linear-gradient(180deg,
-            rgba(140, 195, 245, 0.45) 0%,
-            rgba(80, 130, 190, 0.28) 45%,
-            rgba(50, 85, 135, 0.22) 55%,
-            rgba(70, 115, 170, 0.32) 100%);
-    border-bottom: 1px solid rgba(0, 0, 0, 0.35);
-    color: #fff;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+            rgba(255, 255, 255, 0.38) 0%,
+            rgba(255, 255, 255, 0.12) 55%,
+            rgba(126, 176, 216, 0.22) 100%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.45);
+    color: #10314f;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
 }
 
 .ctrl-btn {
-    color: rgba(255, 255, 255, 0.9);
+    color: #10314f;
     transition: background 0.15s;
 
     &:hover {
-        background: rgba(255, 255, 255, 0.18);
+        background: rgba(255, 255, 255, 0.4);
     }
 }
 
@@ -133,6 +137,6 @@ const style = computed(() => props.win.maximized
 }
 
 .content {
-    background: linear-gradient(180deg, #fbfdff, #eef4fa);
+    background: transparent;
 }
 </style>

@@ -18,20 +18,20 @@ import RekLogo from './RekLogo.vue'
 
 <style lang="scss" scoped>
 .logo {
-    background: linear-gradient(180deg, #f6f9fc, #dde9f4);
-    border: 1px solid #9db8cf;
-    box-shadow: inset 0 1px 0 #fff;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.15));
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 
 .name {
-    color: #1e3448;
+    color: #10314f;
 }
 
 .ver {
-    color: #7c8fa0;
+    color: #3d6485;
 }
 
 .desc {
-    color: #4a627a;
+    color: #2c5170;
 }
 </style>

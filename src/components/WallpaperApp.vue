@@ -67,10 +67,10 @@ const onFile = (e: Event) => {
             <div class="custom rounded-lg p-2.5 flex flex-col gap-2.5">
                 <div class="flex items-center gap-2">
                     <input v-model="customUrl" placeholder="粘贴图片链接 https://…"
-                        class="cinput flex-1 min-w-0 h-9 px-3 rounded-md text-[13px]" @keydown.enter="applyUrl" />
-                    <button class="cbtn px-3 h-9 rounded-md text-[13px] shrink-0" @click="applyUrl">应用</button>
-                    <label class="cbtn flex items-center gap-1.5 px-3 h-9 rounded-md text-[13px] shrink-0 cursor-pointer">
-                        <Icon icon="mdi:upload" width="15" height="15" /> 上传图片
+                        class="cinput flex-1 min-w-0 h-8 px-2.5 rounded-md text-xs" @keydown.enter="applyUrl" />
+                    <button class="cbtn px-2.5 h-8 rounded-md text-xs shrink-0" @click="applyUrl">应用</button>
+                    <label class="cbtn flex items-center gap-1.5 px-2.5 h-8 rounded-md text-xs shrink-0 cursor-pointer">
+                        <Icon icon="mdi:upload" width="14" height="14" /> 上传图片
                         <input type="file" accept="image/*" class="hidden" @change="onFile">
                     </label>
                 </div>
@@ -81,20 +81,20 @@ const onFile = (e: Event) => {
 
 <style lang="scss" scoped>
 .sec-title {
-    color: #35506a;
+    color: #24506f;
     font-weight: 600;
     font-size: 13px;
 }
 
 .fit-btn {
-    background: linear-gradient(180deg, #f6f9fc, #dde9f4);
-    border: 1px solid #9db8cf;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0.12));
+    border: 1px solid rgba(255, 255, 255, 0.6);
     color: #24507c;
-    box-shadow: inset 0 1px 0 #fff;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
     transition: all 0.15s;
 
     &:hover {
-        background: linear-gradient(180deg, #e6f0fa, #cfe0f0);
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.28));
     }
 
     &.on {
@@ -106,17 +106,18 @@ const onFile = (e: Event) => {
 }
 
 .wp-item {
-    border: 1px solid #c3d4e2;
-    background: #fff;
-    transition: border-color 0.15s;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    background: rgba(255, 255, 255, 0.42);
+    transition: all 0.15s;
 
     &:hover {
-        border-color: #7fb0d8;
+        border-color: rgba(255, 255, 255, 0.85);
+        background: rgba(255, 255, 255, 0.55);
     }
 
     &.active {
-        border-color: #2c6cb5;
-        box-shadow: 0 0 0 2px rgba(44, 108, 181, 0.35), 0 3px 10px rgba(0, 0, 0, 0.12);
+        border-color: #1c5aa8;
+        box-shadow: 0 0 0 2px rgba(28, 90, 168, 0.4), 0 3px 10px rgba(0, 0, 0, 0.15);
     }
 
     .thumb {
@@ -124,43 +125,44 @@ const onFile = (e: Event) => {
     }
 
     .meta {
-        color: #35506a;
+        color: #24506f;
 
         .check {
-            color: #2c6cb5;
+            color: #1c5aa8;
         }
     }
 }
 
 .custom {
-    background: #eef4fa;
-    border: 1px solid #c3d4e2;
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.55);
 
     .cinput {
-        background: #fff;
-        border: 1px solid #a9bdd0;
-        color: #1f3345;
+        background: rgba(255, 255, 255, 0.55);
+        border: 1px solid rgba(255, 255, 255, 0.7);
+        color: #12395c;
         box-shadow: inset 0 1px 2px rgba(30, 60, 90, 0.08);
 
         &:focus {
-            border-color: #5a94d4;
+            border-color: rgba(255, 255, 255, 0.95);
             outline: none;
+            box-shadow: 0 0 6px rgba(120, 180, 240, 0.5);
         }
 
         &::placeholder {
-            color: #9aacbd;
+            color: #6c8ba5;
         }
     }
 
     .cbtn {
-        background: linear-gradient(180deg, #f6f9fc, #dde9f4);
-        border: 1px solid #9db8cf;
-        color: #24507c;
-        box-shadow: inset 0 1px 0 #fff;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0.12));
+        border: 1px solid rgba(255, 255, 255, 0.6);
+        color: #17456e;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
         transition: all 0.15s;
 
         &:hover {
-            background: linear-gradient(180deg, #e6f0fa, #cfe0f0);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.28));
         }
     }
 }
