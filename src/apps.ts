@@ -85,33 +85,13 @@ export interface UserLink {
     group: string
 }
 
-/** 分组名（模拟资源管理器的文件夹） */
-export const linkGroups = ['常用', '开发', '学习', '娱乐']
+/** 分组名（默认仅一个分组，可在核心面板中增删） */
+export const linkGroups = ['常用']
 
 const mk = (id: string, name: string, url: string, group: string): UserLink => ({ id, name, url, group })
 
 /** 默认快捷链接（首次使用载入，可在核心面板增删） */
 export const defaultLinks: UserLink[] = [
-    mk('c1', 'GitHub', 'https://github.com', '常用'),
-    mk('c2', '哔哩哔哩', 'https://www.bilibili.com', '常用'),
-    mk('c3', '知乎', 'https://www.zhihu.com', '常用'),
-    mk('c4', 'YouTube', 'https://www.youtube.com', '常用'),
-    mk('c5', 'StackOverflow', 'https://stackoverflow.com', '常用'),
-    mk('c6', '掘金', 'https://juejin.cn', '常用'),
-    mk('c7', 'V2EX', 'https://www.v2ex.com', '常用'),
-    mk('c8', '微博', 'https://weibo.com', '常用'),
-    mk('d1', 'MDN', 'https://developer.mozilla.org', '开发'),
-    mk('d2', 'npm', 'https://www.npmjs.com', '开发'),
-    mk('d3', 'TypeScript', 'https://www.typescriptlang.org', '开发'),
-    mk('d4', 'Vue', 'https://cn.vuejs.org', '开发'),
-    mk('d5', 'Vite', 'https://cn.vitejs.dev', '开发'),
-    mk('d6', 'V2EX', 'https://www.v2ex.com', '开发'),
-    mk('s1', 'Wikipedia', 'https://www.wikipedia.org', '学习'),
-    mk('s2', 'Coursera', 'https://www.coursera.org', '学习'),
-    mk('s3', 'B站课堂', 'https://www.bilibili.com', '学习'),
-    mk('s4', '知乎', 'https://www.zhihu.com', '学习'),
-    mk('e1', '网易云音乐', 'https://music.163.com', '娱乐'),
-    mk('e2', '豆瓣', 'https://www.douban.com', '娱乐'),
-    mk('e3', 'YouTube', 'https://www.youtube.com', '娱乐'),
-    mk('e4', '哔哩哔哩', 'https://www.bilibili.com', '娱乐'),
+    mk('c1', '网易云音乐', 'https://music.163.com/st/webplayer', '常用'),
+    mk('c2', 'B站', 'https://www.bilibili.com', '常用'),
 ]

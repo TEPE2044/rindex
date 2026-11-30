@@ -117,15 +117,27 @@ const addGroup = () => {
     startRename(name)
 }
 
-/* ---------- favicon：gstatic 国内可用，失败回退首字母 ---------- */
-const fav = (url: string) => {
+/* ---------- 图标三级回退：本地缓存 -> gstatic 在线 -> 首字母 ---------- */
+const favLocal = (url: string) => {
+    try {
+        return `./favicons/${new URL(url).hostname}.ico`
+    } catch {
+        return ''
+    }
+}
+const favRemote = (url: string) => {
     try {
         return `https://www.gstatic.cn/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=${encodeURIComponent(url)}`
     } catch {
         return ''
     }
 }
-const failed = ref<Record<string, boolean>>({})
+/** 0=本地图标可用 1=本地缺失（用在线图标） 2=在线也失败（用首字母） */
+const failed = ref<Record<string, number>>({})
+
+const onFavError = (l: UserLink) => {
+    failed.value[l.id] = failed.value[l.id] ? 2 : 1
+}
 
 /* ---------- 搜索 ---------- */
 const keyword = ref('')
@@ -210,8 +222,9 @@ const doSearch = () => {
                         class="tile group relative flex flex-col items-center gap-2 py-3.5 px-1.5 rounded-lg">
                         <a :href="l.url" target="_blank" rel="noopener"
                             class="flex flex-col items-center gap-2 w-full">
-                            <img v-if="!failed[l.id]" :src="fav(l.url)" alt=""
-                                class="w-11 h-11 rounded-md object-contain" @error="failed[l.id] = true">
+                            <img v-if="failed[l.id] !== 2"
+                                :src="failed[l.id] ? favRemote(l.url) : favLocal(l.url)" alt=""
+                                class="w-11 h-11 rounded-md object-contain" @error="onFavError(l)">
                             <span v-else
                                 class="fallback w-11 h-11 rounded-md flex items-center justify-center text-lg font-bold">{{ l.name.slice(0, 1) }}</span>
                             <span class="tile-name text-[13px] text-center px-1 w-full truncate">{{ l.name }}</span>
