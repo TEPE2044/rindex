@@ -75,29 +75,30 @@ const viaCanvas = (src: string): Promise<string | null> => new Promise(resolve =
 /**
  * 后台抓取并缓存站点图标；任何失败均静默——
  * 显示层自会按 本地文件/在线图/首字母 回退。
+ * 缓存源选用 icon.horse：响应带 Access-Control-Allow-Origin: *，
+ * 是少数允许 file:// 页面跨域读取并转存 dataURL 的图标服务。
  */
 export function fetchFavicon(pageUrl: string): void {
     const host = hostOf(pageUrl)
     if (!host || cache.value[host] || inflight.has(host) || failedHosts.has(host)) return
     inflight.add(host)
 
-    const remote = `https://www.gstatic.cn/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=${encodeURIComponent(pageUrl)}`
     const save = (dataUrl: string) => {
         cache.value = { ...cache.value, [host]: dataUrl }
     }
 
     ;(async () => {
         try {
-            const res = await fetch(remote, { mode: 'cors' })
+            const res = await fetch(`https://icon.horse/icon/${host}`, { mode: 'cors' })
             if (res.ok && res.headers.get('content-type')?.startsWith('image/')) {
                 save(await blobToDataUrl(await res.blob()))
                 return
             }
+            throw new Error(String(res.status))
         } catch {
-            /* file:// 协议或 CORS 拦截，转 canvas 通道 */
+            const dataUrl = await viaCanvas(`https://icon.horse/icon/${host}`)
+            if (dataUrl) save(dataUrl)
+            else failedHosts.add(host)
         }
-        const dataUrl = await viaCanvas(remote)
-        if (dataUrl) save(dataUrl)
-        else failedHosts.add(host)
     })().finally(() => inflight.delete(host))
 }

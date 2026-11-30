@@ -118,41 +118,46 @@ const addGroup = () => {
     startRename(name)
 }
 
-/* ---------- 图标四级优先：localStorage 缓存 -> 本地文件 -> gstatic 在线 -> 首字母 ---------- */
-const favLocal = (url: string) => {
+/* ---------- 图标多源链：localStorage 缓存 -> 本地文件(登记) -> icon.horse -> gstatic -> 首字母 ---------- */
+import localFaviconListRaw from '../local-favicons.json?raw'
+const bundledFavicons: string[] = JSON.parse(localFaviconListRaw)
+
+const safeHost = (url: string): string => {
     try {
-        return `./favicons/${new URL(url).hostname}.ico`
+        return new URL(url).hostname
     } catch {
         return ''
     }
 }
-const favRemote = (url: string) => {
-    try {
-        return `https://www.gstatic.cn/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=${encodeURIComponent(url)}`
-    } catch {
-        return ''
-    }
-}
-/** 0=本地文件 1=本地缺失（用在线图） 2=在线也失败（用首字母） */
+const favLocal = (url: string) => `./favicons/${safeHost(url)}.ico`
+const REMOTES = [
+    (url: string) => `https://icon.horse/icon/${safeHost(url)}`,
+    (url: string) => `https://www.gstatic.cn/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=${encodeURIComponent(url)}`,
+]
+
+/** 0=本地文件 1..n=第 n 个在线源，超出则为首字母 */
 const failed = ref<Record<string, number>>({})
 
 const onFavError = (l: UserLink) => {
-    // 命中缓存却加载失败：丢弃坏缓存，本轮先回退在线图
+    // 命中缓存却加载失败：丢弃坏缓存，本轮先回退在线源
     if (cachedFavicon(l.url)) {
         dropFavicon(l.url)
         return
     }
-    failed.value[l.id] = failed.value[l.id] ? 2 : 1
+    failed.value[l.id] = (failed.value[l.id] ?? 0) + 1
 }
 
-/** 图标显示源：缓存 dataURL 优先，其次本地文件/在线图，空串则渲染首字母 */
-const tileSrc = (l: UserLink) => {
-    const cached = cachedFavicon(l.url)
-    if (cached) return cached
-    if (failed.value[l.id] === 2) return ''
-    if (failed.value[l.id] === 1) return favRemote(l.url)
-    return favLocal(l.url)
+/** 某链接按当前失败进度可用的图标源列表（不含已缓存项） */
+const sourcesFor = (l: UserLink): string[] => {
+    const list: string[] = []
+    const host = safeHost(l.url)
+    if (host && bundledFavicons.includes(host)) list.push(favLocal(l.url))
+    list.push(...REMOTES.map(fn => fn(l.url)))
+    return list
 }
+
+/** 图标显示源：缓存 dataURL 优先，其次逐级回退源，空串则渲染首字母 */
+const tileSrc = (l: UserLink) => cachedFavicon(l.url) || sourcesFor(l)[failed.value[l.id] ?? 0] || ''
 
 /* 链接变化时自动后台抓取并缓存缺失的图标（成功后下次直接本地读取） */
 watch(links, ls => ls.forEach(l => fetchFavicon(l.url)), { immediate: true })

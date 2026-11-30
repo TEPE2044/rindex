@@ -61,3 +61,16 @@ for (const [prefix, names] of found) {
 writeFileSync(OUT, JSON.stringify(bundle, null, 2))
 const total = Object.values(bundle).reduce((n, d) => n + Object.keys(d.icons ?? {}).length, 0)
 console.log(`[gen-icons] 已生成 ${ok} 个集合、${total} 个图标 -> src/icon-bundle.json`)
+
+// 生成 public/favicons 本地图标清单（运行时避免无谓的 404 探测）
+const favDir = fileURLToPath(new URL('../public/favicons', import.meta.url))
+let localFavicons = []
+try {
+    localFavicons = readdirSync(favDir)
+        .filter(f => /\.(ico|png|jpg|jpeg|svg)$/i.test(f))
+        .map(f => f.replace(/\.(ico|png|jpg|jpeg|svg)$/i, ''))
+} catch {
+    /* 目录不存在 */
+}
+writeFileSync(fileURLToPath(new URL('../src/local-favicons.json', import.meta.url)), JSON.stringify(localFavicons))
+console.log(`[gen-icons] 本地 favicon 清单: ${localFavicons.join(', ') || '(空)'}`)
