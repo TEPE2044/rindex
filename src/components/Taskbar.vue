@@ -46,8 +46,8 @@ onUnmounted(() => window.clearInterval(timer))
         <!-- 托盘区：仅保留真实时钟 -->
         <div class="tray flex items-center pr-3 pl-2 h-full shrink-0">
             <div class="clock flex flex-col items-end leading-tight px-1 select-none">
-                <span class="time text-xs">{{ fmtTime(now) }}</span>
-                <span class="date text-[10px] opacity-70">{{ fmtDate(now) }}</span>
+                <span class="time text-[13px]">{{ fmtTime(now) }}</span>
+                <span class="date text-[11px]">{{ fmtDate(now) }}</span>
             </div>
         </div>
     </div>
@@ -105,7 +105,7 @@ onUnmounted(() => window.clearInterval(timer))
 }
 
 .win-btn {
-    color: rgba(255, 255, 255, 0.85);
+    color: rgba(255, 255, 255, 0.95);
     border: 1px solid transparent;
     transition: all 0.15s;
 
@@ -123,7 +123,11 @@ onUnmounted(() => window.clearInterval(timer))
 }
 
 .clock {
-    color: rgba(255, 255, 255, 0.9);
-    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.4);
+    color: #fff;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+
+    .date {
+        color: rgba(255, 255, 255, 0.85);
+    }
 }
 </style>

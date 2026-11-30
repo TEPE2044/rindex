@@ -32,80 +32,91 @@ const onFile = (e: Event) => {
 </script>
 
 <template>
-    <div class="wallpaper-app h-full overflow-auto box-border p-4 flex flex-col gap-3">
+    <div class="wallpaper-app h-full overflow-auto box-border p-4 flex flex-col gap-3.5">
         <!-- 显示方式 -->
-        <div class="fit-row flex items-center gap-1">
-            <button v-for="f in fitModes" :key="f.value" class="fit-btn flex-1 h-7 rounded-md text-xs"
-                :class="{ on: wallpaperFit === f.value }" @click="wallpaperFit = f.value">
-                {{ f.label }}
-            </button>
+        <div>
+            <div class="sec-title mb-2">显示方式</div>
+            <div class="flex items-center gap-1.5">
+                <button v-for="f in fitModes" :key="f.value" class="fit-btn flex-1 h-8 rounded-md text-[13px]"
+                    :class="{ on: wallpaperFit === f.value }" @click="wallpaperFit = f.value">
+                    {{ f.label }}
+                </button>
+            </div>
         </div>
 
         <!-- 内置壁纸 -->
-        <div class="grid grid-cols-2 gap-3">
-            <button v-for="wp in wallpapers" :key="wp.src"
-                class="wp-item relative flex flex-col rounded-lg overflow-hidden text-left"
-                :class="{ active: wp.src === wallpaper }" @click="wallpaper = wp.src">
-                <img :src="wp.src" :alt="wp.name" class="thumb w-full h-24 object-cover" loading="lazy">
-                <div class="meta flex items-center gap-1.5 px-2.5 py-1.5">
-                    <Icon v-if="wp.src === wallpaper" icon="mdi:check-circle" width="14" height="14" class="check shrink-0" />
-                    <span class="name text-xs truncate">{{ wp.name }}</span>
-                </div>
-            </button>
+        <div>
+            <div class="sec-title mb-2">选择壁纸</div>
+            <div class="grid grid-cols-2 gap-3">
+                <button v-for="wp in wallpapers" :key="wp.src"
+                    class="wp-item relative flex flex-col rounded-lg overflow-hidden text-left"
+                    :class="{ active: wp.src === wallpaper }" @click="wallpaper = wp.src">
+                    <img :src="wp.src" :alt="wp.name" class="thumb w-full h-24 object-cover" loading="lazy">
+                    <div class="meta flex items-center gap-1.5 px-2.5 py-1.5">
+                        <Icon v-if="wp.src === wallpaper" icon="mdi:check-circle" width="14" height="14"
+                            class="check shrink-0" />
+                        <span class="name text-[13px] truncate">{{ wp.name }}</span>
+                    </div>
+                </button>
+            </div>
         </div>
 
         <!-- 自定义壁纸 -->
-        <div class="custom rounded-lg p-3 flex flex-col gap-2">
-            <div class="ctitle flex items-center gap-1.5 text-xs opacity-80 select-none">
-                <Icon icon="mdi:image-plus-outline" width="15" height="15" /> 自定义壁纸
-            </div>
-            <div class="flex items-center gap-2">
-                <input v-model="customUrl" placeholder="粘贴图片链接 https://…"
-                    class="cinput flex-1 min-w-0 h-8 px-2.5 rounded-md text-xs" @keydown.enter="applyUrl" />
-                <button class="cbtn px-2.5 h-8 rounded-md text-xs shrink-0" @click="applyUrl">应用</button>
-                <label class="cbtn flex items-center gap-1 px-2.5 h-8 rounded-md text-xs shrink-0 cursor-pointer">
-                    <Icon icon="mdi:upload" width="14" height="14" /> 上传图片
-                    <input type="file" accept="image/*" class="hidden" @change="onFile">
-                </label>
+        <div>
+            <div class="sec-title mb-2">自定义壁纸</div>
+            <div class="custom rounded-lg p-3 flex flex-col gap-2.5">
+                <div class="flex items-center gap-2">
+                    <input v-model="customUrl" placeholder="粘贴图片链接 https://…"
+                        class="cinput flex-1 min-w-0 h-9 px-3 rounded-md text-[13px]" @keydown.enter="applyUrl" />
+                    <button class="cbtn px-3 h-9 rounded-md text-[13px] shrink-0" @click="applyUrl">应用</button>
+                    <label class="cbtn flex items-center gap-1.5 px-3 h-9 rounded-md text-[13px] shrink-0 cursor-pointer">
+                        <Icon icon="mdi:upload" width="15" height="15" /> 上传图片
+                        <input type="file" accept="image/*" class="hidden" @change="onFile">
+                    </label>
+                </div>
             </div>
         </div>
     </div>
 </template>
 
 <style lang="scss" scoped>
+.sec-title {
+    color: #35506a;
+    font-weight: 600;
+    font-size: 13px;
+}
+
 .fit-btn {
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    color: rgba(255, 255, 255, 0.75);
+    background: linear-gradient(180deg, #f6f9fc, #dde9f4);
+    border: 1px solid #9db8cf;
+    color: #24507c;
+    box-shadow: inset 0 1px 0 #fff;
     transition: all 0.15s;
 
     &:hover {
-        background: rgba(255, 255, 255, 0.1);
+        background: linear-gradient(180deg, #e6f0fa, #cfe0f0);
     }
 
     &.on {
-        background: linear-gradient(180deg, rgba(120, 185, 240, 0.4), rgba(40, 110, 180, 0.4));
-        border-color: rgba(170, 215, 255, 0.5);
+        background: linear-gradient(180deg, #6aa9e4, #2c6cb5);
+        border-color: #1f5ba8;
         color: #fff;
+        text-shadow: 0 1px 1px rgba(0, 30, 60, 0.35);
     }
 }
 
 .wp-item {
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    background: rgba(255, 255, 255, 0.05);
-    transition: border-color 0.15s, background 0.15s;
+    border: 1px solid #c3d4e2;
+    background: #fff;
+    transition: border-color 0.15s;
 
     &:hover {
-        border-color: rgba(160, 210, 255, 0.45);
-        background: rgba(255, 255, 255, 0.1);
+        border-color: #7fb0d8;
     }
 
     &.active {
-        border-color: rgba(170, 215, 255, 0.75);
-        box-shadow: 0 0 0 1px rgba(170, 215, 255, 0.5), 0 4px 14px rgba(0, 0, 0, 0.35);
-
-        .name {
-            color: #fff;
-        }
+        border-color: #2c6cb5;
+        box-shadow: 0 0 0 2px rgba(44, 108, 181, 0.35), 0 3px 10px rgba(0, 0, 0, 0.12);
     }
 
     .thumb {
@@ -113,41 +124,43 @@ const onFile = (e: Event) => {
     }
 
     .meta {
-        color: rgba(255, 255, 255, 0.75);
+        color: #35506a;
 
         .check {
-            color: #7ec1f5;
+            color: #2c6cb5;
         }
     }
 }
 
 .custom {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: #eef4fa;
+    border: 1px solid #c3d4e2;
 
     .cinput {
-        background: rgba(0, 0, 0, 0.3);
-        border: 1px solid rgba(255, 255, 255, 0.18);
-        color: #fff;
+        background: #fff;
+        border: 1px solid #a9bdd0;
+        color: #1f3345;
+        box-shadow: inset 0 1px 2px rgba(30, 60, 90, 0.08);
 
         &:focus {
-            border-color: rgba(120, 190, 255, 0.6);
+            border-color: #5a94d4;
             outline: none;
         }
 
         &::placeholder {
-            color: rgba(255, 255, 255, 0.35);
+            color: #9aacbd;
         }
     }
 
     .cbtn {
-        border: 1px solid rgba(170, 215, 255, 0.4);
-        color: #d5eaff;
-        transition: background 0.15s;
+        background: linear-gradient(180deg, #f6f9fc, #dde9f4);
+        border: 1px solid #9db8cf;
+        color: #24507c;
+        box-shadow: inset 0 1px 0 #fff;
+        transition: all 0.15s;
 
         &:hover {
-            background: rgba(120, 185, 240, 0.22);
-            color: #fff;
+            background: linear-gradient(180deg, #e6f0fa, #cfe0f0);
         }
     }
 }

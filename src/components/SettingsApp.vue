@@ -15,70 +15,85 @@ const onReset = () => {
 <template>
     <div class="settings-app h-full overflow-auto box-border p-5 flex flex-col gap-5">
         <div class="row">
-            <div class="label flex items-center gap-1.5 text-xs mb-1.5 opacity-80">
-                <Icon icon="mdi:account-outline" width="15" height="15" /> 用户名
+            <div class="label flex items-center gap-1.5 text-[13px] mb-1.5">
+                <Icon icon="mdi:account-outline" width="16" height="16" /> 用户名
             </div>
-            <input v-model="username" class="inp w-full h-8 px-2.5 rounded-md text-xs" placeholder="开始菜单显示的名字" />
+            <input v-model="username" class="inp w-full h-9 px-3 rounded-md text-[13px]"
+                placeholder="开始菜单显示的名字" />
         </div>
 
         <div class="row">
-            <div class="label flex items-center gap-1.5 text-xs mb-1.5 opacity-80">
-                <Icon icon="mdi:magnify" width="15" height="15" /> 默认搜索引擎
+            <div class="label flex items-center gap-1.5 text-[13px] mb-1.5">
+                <Icon icon="mdi:magnify" width="16" height="16" /> 默认搜索引擎
             </div>
-            <select v-model.number="engineIdx" class="inp w-full h-8 px-2 rounded-md text-xs cursor-pointer">
+            <select v-model.number="engineIdx" class="inp w-full h-9 px-2.5 rounded-md text-[13px] cursor-pointer">
                 <option v-for="(eng, i) in searchEngines" :key="eng.name" :value="i">{{ eng.name }}</option>
             </select>
         </div>
 
         <div class="row">
-            <div class="label flex items-center gap-1.5 text-xs mb-1.5 opacity-80">
-                <Icon icon="mdi:link-variant" width="15" height="15" /> 快捷链接
+            <div class="label flex items-center gap-1.5 text-[13px] mb-1.5">
+                <Icon icon="mdi:link-variant" width="16" height="16" /> 快捷链接
             </div>
-            <div class="flex items-center gap-2">
-                <button class="reset-btn flex items-center gap-1.5 px-3 h-8 rounded-md text-xs"
-                    @click="onReset">
-                    <Icon icon="mdi:restore" width="14" height="14" /> 恢复默认链接
+            <div class="flex items-center gap-2.5">
+                <button class="reset-btn flex items-center gap-1.5 px-3.5 h-9 rounded-md text-[13px]" @click="onReset">
+                    <Icon icon="mdi:restore" width="15" height="15" /> 恢复默认链接
                 </button>
-                <span v-if="resetHint" class="text-xs text-emerald-300">已恢复</span>
+                <span v-if="resetHint" class="hint text-[13px]">已恢复</span>
             </div>
         </div>
 
-        <div class="foot text-[11px] opacity-50 mt-auto leading-5">
+        <div class="foot text-xs mt-auto leading-5">
             所有设置与链接均保存在浏览器本地（localStorage），刷新不丢失。
         </div>
     </div>
 </template>
 
 <style lang="scss" scoped>
+.label {
+    color: #35506a;
+    font-weight: 600;
+}
+
 .inp {
-    background: rgba(0, 0, 0, 0.3);
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    color: #fff;
-    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.3);
+    background: #fff;
+    border: 1px solid #a9bdd0;
+    color: #1f3345;
+    box-shadow: inset 0 1px 2px rgba(30, 60, 90, 0.08);
 
     &:focus {
-        border-color: rgba(120, 190, 255, 0.6);
+        border-color: #5a94d4;
         outline: none;
     }
 
     &::placeholder {
-        color: rgba(255, 255, 255, 0.35);
+        color: #9aacbd;
     }
 
     option {
-        color: #000;
+        color: #1a1a1a;
         background: #fff;
     }
 }
 
 .reset-btn {
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    color: rgba(255, 255, 255, 0.85);
+    background: linear-gradient(180deg, #f6f9fc, #dde9f4);
+    border: 1px solid #9db8cf;
+    color: #24507c;
+    box-shadow: inset 0 1px 0 #fff;
     transition: all 0.15s;
 
     &:hover {
-        background: rgba(255, 255, 255, 0.12);
-        color: #fff;
+        background: linear-gradient(180deg, #e6f0fa, #cfe0f0);
     }
+}
+
+.hint {
+    color: #1e7d46;
+    font-weight: 600;
+}
+
+.foot {
+    color: #7c8fa0;
 }
 </style>

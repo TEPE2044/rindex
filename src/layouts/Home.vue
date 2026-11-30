@@ -134,11 +134,15 @@ const closeWin = (id: number) => {
 <template>
     <div class="reks-screen flex flex-col w-full h-screen overflow-hidden relative">
         <!-- 桌面区：纯壁纸，点击打开核心面板 -->
-        <div class="reks-desktop w-full flex-1 overflow-hidden relative" @click="openPanel">
+        <div class="reks-desktop w-full flex-1 overflow-hidden relative">
             <div class="desktop-bg w-full h-full">
                 <div class="bg-img w-full h-full" :style="bgStyle"></div>
                 <div class="bg-shade absolute inset-0"></div>
             </div>
+
+            <!-- 语义化触发层：空桌面点击即打开面板 -->
+            <button class="panel-trigger absolute inset-0 w-full h-full cursor-default" title="打开面板"
+                aria-label="打开面板" @click="openPanel"></button>
 
             <!-- 磨砂遮罩 -->
             <Transition name="frost">
@@ -182,6 +186,12 @@ const closeWin = (id: number) => {
 .bg-shade {
     pointer-events: none;
     background: radial-gradient(ellipse at center, transparent 40%, rgba(0, 10, 30, 0.35) 100%);
+}
+
+.panel-trigger {
+    background: transparent;
+    border: none;
+    padding: 0;
 }
 
 .frost {

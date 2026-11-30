@@ -9,6 +9,22 @@ const emit = defineEmits<{
     openAbout: []
     standby: []
 }>()
+
+type MenuKey = 'wallpaper' | 'settings' | 'about' | 'standby'
+type MenuEvent = 'openWallpaper' | 'openSettings' | 'openAbout' | 'standby'
+const menuItems: { key: MenuKey; event: MenuEvent; icon: string; label: string }[] = [
+    { key: 'wallpaper', event: 'openWallpaper', icon: 'mdi:image-outline', label: '更换壁纸' },
+    { key: 'settings', event: 'openSettings', icon: 'mdi:cog-outline', label: '设置' },
+    { key: 'about', event: 'openAbout', icon: 'mdi:information-outline', label: '关于' },
+    { key: 'standby', event: 'standby', icon: 'mdi:power-sleep', label: '待机' },
+]
+
+const onItem = (item: (typeof menuItems)[number]) => {
+    if (item.event === 'openWallpaper') emit('openWallpaper')
+    else if (item.event === 'openSettings') emit('openSettings')
+    else if (item.event === 'openAbout') emit('openAbout')
+    else emit('standby')
+}
 </script>
 
 <template>
@@ -16,32 +32,20 @@ const emit = defineEmits<{
         <div v-if="visible" class="start-menu absolute box-border flex flex-col overflow-hidden" @click.stop
             @pointerdown.stop>
             <!-- 用户 -->
-            <div class="user flex items-center gap-2 px-3 py-2.5">
-                <div class="avatar flex items-center justify-center w-10 h-10 rounded-md overflow-hidden">
-                    <Icon icon="mdi:account" width="24" height="24" />
+            <div class="user flex items-center gap-2.5 px-3.5 py-3">
+                <div class="avatar flex items-center justify-center w-11 h-11 rounded-md overflow-hidden">
+                    <Icon icon="mdi:account" width="28" height="28" />
                 </div>
-                <span class="text-xs font-medium">{{ username }}</span>
+                <span class="text-sm font-medium">{{ username }}</span>
             </div>
             <div class="divider h-px w-full"></div>
 
             <!-- 真实功能项 -->
-            <div class="items flex flex-col gap-0.5 p-2">
-                <button class="side-item flex items-center gap-2 px-2.5 py-2 rounded-md text-xs"
-                    @click="$emit('openWallpaper')">
-                    <Icon icon="mdi:image-outline" width="16" height="16" /> 更换壁纸
-                </button>
-                <button class="side-item flex items-center gap-2 px-2.5 py-2 rounded-md text-xs"
-                    @click="$emit('openSettings')">
-                    <Icon icon="mdi:cog-outline" width="16" height="16" /> 设置
-                </button>
-                <button class="side-item flex items-center gap-2 px-2.5 py-2 rounded-md text-xs"
-                    @click="$emit('openAbout')">
-                    <Icon icon="mdi:information-outline" width="16" height="16" /> 关于
-                </button>
-                <div class="spacer flex-1 min-h-2"></div>
-                <button class="side-item standby flex items-center gap-2 px-2.5 py-2 rounded-md text-xs"
-                    @click="$emit('standby')">
-                    <Icon icon="mdi:power-sleep" width="16" height="16" /> 待机
+            <div class="items flex flex-col gap-1 p-2">
+                <button v-for="item in menuItems" :key="item.key"
+                    class="side-item flex items-center gap-2.5 px-3 py-2.5 rounded-md text-[13px]"
+                    :class="{ danger: item.key === 'standby' }" @click="onItem(item)">
+                    <Icon :icon="item.icon" width="18" height="18" /> {{ item.label }}
                 </button>
             </div>
         </div>
@@ -50,14 +54,14 @@ const emit = defineEmits<{
 
 <style lang="scss" scoped>
 .start-menu {
-    width: 230px;
+    width: 250px;
     left: 0.5rem;
     bottom: 45px;
     border-radius: 8px;
     background:
-        linear-gradient(180deg, rgba(30, 55, 85, 0.8), rgba(12, 24, 42, 0.85));
-    border: 1px solid rgba(170, 215, 255, 0.4);
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+        linear-gradient(180deg, rgba(30, 55, 85, 0.86), rgba(12, 24, 42, 0.9));
+    border: 1px solid rgba(170, 215, 255, 0.45);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.3);
     backdrop-filter: blur(28px) saturate(1.4);
 
     .spacer {
@@ -81,18 +85,18 @@ const emit = defineEmits<{
 }
 
 .side-item {
-    color: rgba(255, 255, 255, 0.8);
-    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.4);
+    color: rgba(255, 255, 255, 0.96);
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.45);
     transition: background 0.15s;
 
     &:hover {
-        background: linear-gradient(180deg, rgba(130, 190, 245, 0.4), rgba(60, 115, 180, 0.4));
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        background: linear-gradient(180deg, rgba(130, 190, 245, 0.5), rgba(60, 115, 180, 0.5));
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
         color: #fff;
     }
 
-    &.standby:hover {
-        background: rgba(200, 50, 40, 0.6);
+    &.danger:hover {
+        background: rgba(200, 50, 40, 0.7);
     }
 }
 

@@ -100,7 +100,7 @@ const style = computed(() => props.win.maximized
 
         .titlebar {
             .title {
-                color: rgba(255, 255, 255, 0.5);
+                color: rgba(255, 255, 255, 0.72);
             }
         }
     }
@@ -133,6 +133,6 @@ const style = computed(() => props.win.maximized
 }
 
 .content {
-    background: rgba(10, 18, 32, 0.35);
+    background: linear-gradient(180deg, #fbfdff, #eef4fa);
 }
 </style>
