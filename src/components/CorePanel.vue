@@ -1,8 +1,9 @@
 <script lang="ts" setup>
-import { computed, nextTick, ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { Icon } from '@iconify/vue'
 import { searchEngines, type UserLink } from '../apps'
 import { engineIdx, groups, links } from '../prefs'
+import { cachedFavicon, dropFavicon, fetchFavicon } from '../favicons'
 
 /* ---------- 分组导航（模拟资源管理器前进/后退） ---------- */
 const activeGroup = ref(groups.value[0] ?? '')
@@ -117,7 +118,7 @@ const addGroup = () => {
     startRename(name)
 }
 
-/* ---------- 图标三级回退：本地缓存 -> gstatic 在线 -> 首字母 ---------- */
+/* ---------- 图标四级优先：localStorage 缓存 -> 本地文件 -> gstatic 在线 -> 首字母 ---------- */
 const favLocal = (url: string) => {
     try {
         return `./favicons/${new URL(url).hostname}.ico`
@@ -132,12 +133,29 @@ const favRemote = (url: string) => {
         return ''
     }
 }
-/** 0=本地图标可用 1=本地缺失（用在线图标） 2=在线也失败（用首字母） */
+/** 0=本地文件 1=本地缺失（用在线图） 2=在线也失败（用首字母） */
 const failed = ref<Record<string, number>>({})
 
 const onFavError = (l: UserLink) => {
+    // 命中缓存却加载失败：丢弃坏缓存，本轮先回退在线图
+    if (cachedFavicon(l.url)) {
+        dropFavicon(l.url)
+        return
+    }
     failed.value[l.id] = failed.value[l.id] ? 2 : 1
 }
+
+/** 图标显示源：缓存 dataURL 优先，其次本地文件/在线图，空串则渲染首字母 */
+const tileSrc = (l: UserLink) => {
+    const cached = cachedFavicon(l.url)
+    if (cached) return cached
+    if (failed.value[l.id] === 2) return ''
+    if (failed.value[l.id] === 1) return favRemote(l.url)
+    return favLocal(l.url)
+}
+
+/* 链接变化时自动后台抓取并缓存缺失的图标（成功后下次直接本地读取） */
+watch(links, ls => ls.forEach(l => fetchFavicon(l.url)), { immediate: true })
 
 /* ---------- 搜索 ---------- */
 const keyword = ref('')
@@ -222,8 +240,7 @@ const doSearch = () => {
                         class="tile group relative flex flex-col items-center gap-2 py-3.5 px-1.5 rounded-lg">
                         <a :href="l.url" target="_blank" rel="noopener"
                             class="flex flex-col items-center gap-2 w-full">
-                            <img v-if="failed[l.id] !== 2"
-                                :src="failed[l.id] ? favRemote(l.url) : favLocal(l.url)" alt=""
+                            <img v-if="tileSrc(l)" :src="tileSrc(l)" alt=""
                                 class="w-11 h-11 rounded-md object-contain" @error="onFavError(l)">
                             <span v-else
                                 class="fallback w-11 h-11 rounded-md flex items-center justify-center text-lg font-bold">{{ l.name.slice(0, 1) }}</span>
