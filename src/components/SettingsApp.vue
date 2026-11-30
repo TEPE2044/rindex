@@ -2,7 +2,7 @@
 import { ref } from 'vue'
 import { Icon } from '@iconify/vue'
 import { searchEngines, type UserLink } from '../apps'
-import { engineIdx, groups, links, resetLinks, username, wallpaper, wallpaperFit } from '../prefs'
+import { engineIdx, groups, links, resetLinks, username, wallpaper, wallpaperFit, autoFullscreen } from '../prefs'
 
 const resetHint = ref(false)
 const onReset = () => {
@@ -126,6 +126,23 @@ const onImportFile = (e: Event) => {
 
         <div class="row">
             <div class="label flex items-center gap-1.5 text-[13px] mb-1.5">
+                <Icon icon="mdi:fullscreen" width="16" height="16" /> 启动时全屏
+            </div>
+            <div class="flex items-center gap-2.5">
+                <button class="switch" :class="{ on: autoFullscreen }" role="switch"
+                    :aria-checked="autoFullscreen" @click="autoFullscreen = !autoFullscreen">
+                    <span class="knob"></span>
+                </button>
+                <span class="text-[13px] text-[#24506f] font-medium">{{ autoFullscreen ? '全屏' : '普通窗口' }}</span>
+            </div>
+            <div class="text-xs mt-2 leading-5">
+                浏览器要求全屏须由点击触发：开启后加载时会尝试全屏，失败则在首次点击页面时进入，Esc 可退出。以
+                <code class="cmd">--app</code> 或 <code class="cmd">--kiosk</code> 方式启动则打开即全屏。
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="label flex items-center gap-1.5 text-[13px] mb-1.5">
                 <Icon icon="mdi:database-export-outline" width="16" height="16" /> 配置备份
             </div>
             <div class="flex items-center gap-2.5 flex-wrap">
@@ -187,6 +204,49 @@ const onImportFile = (e: Event) => {
     &:hover {
         background: linear-gradient(180deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.3));
     }
+}
+
+.switch {
+    width: 46px;
+    height: 24px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    position: relative;
+    cursor: pointer;
+    transition: background 0.2s;
+    box-shadow: inset 0 1px 2px rgba(30, 60, 90, 0.12);
+
+    .knob {
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: linear-gradient(180deg, #fff, #cfe0f0);
+        box-shadow: 0 1px 3px rgba(20, 50, 80, 0.35);
+        transition: left 0.2s;
+    }
+
+    &.on {
+        background: linear-gradient(180deg, #6aa9e4, #2c6cb5);
+        border-color: #1f5ba8;
+
+        .knob {
+            left: 24px;
+            background: linear-gradient(180deg, #fff, #e8f3fd);
+        }
+    }
+}
+
+.cmd {
+    background: rgba(255, 255, 255, 0.45);
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-family: Consolas, monospace;
+    font-size: 11px;
+    color: #17456e;
 }
 
 .hint {

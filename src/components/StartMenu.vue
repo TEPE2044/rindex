@@ -9,16 +9,18 @@ const emit = defineEmits<{
     openSettings: []
     openAbout: []
     standby: []
+    shutdown: []
 }>()
 
-type MenuKey = 'panel' | 'wallpaper' | 'settings' | 'about' | 'standby'
-type MenuEvent = 'openPanel' | 'openWallpaper' | 'openSettings' | 'openAbout' | 'standby'
+type MenuKey = 'panel' | 'wallpaper' | 'settings' | 'about' | 'standby' | 'shutdown'
+type MenuEvent = 'openPanel' | 'openWallpaper' | 'openSettings' | 'openAbout' | 'standby' | 'shutdown'
 const menuItems: { key: MenuKey; event: MenuEvent; icon: string; label: string }[] = [
     { key: 'panel', event: 'openPanel', icon: 'mdi:view-dashboard-outline', label: '核心面板' },
     { key: 'wallpaper', event: 'openWallpaper', icon: 'mdi:image-outline', label: '更换壁纸' },
     { key: 'settings', event: 'openSettings', icon: 'mdi:cog-outline', label: '设置' },
     { key: 'about', event: 'openAbout', icon: 'mdi:information-outline', label: '关于' },
-    { key: 'standby', event: 'standby', icon: 'mdi:power-sleep', label: '待机' },
+    { key: 'standby', event: 'standby', icon: 'mdi:power-sleep', label: '睡眠' },
+    { key: 'shutdown', event: 'shutdown', icon: 'mdi:power', label: '关机' },
 ]
 
 const onItem = (item: (typeof menuItems)[number]) => {
@@ -26,7 +28,8 @@ const onItem = (item: (typeof menuItems)[number]) => {
     else if (item.event === 'openWallpaper') emit('openWallpaper')
     else if (item.event === 'openSettings') emit('openSettings')
     else if (item.event === 'openAbout') emit('openAbout')
-    else emit('standby')
+    else if (item.event === 'standby') emit('standby')
+    else emit('shutdown')
 }
 </script>
 
@@ -47,7 +50,7 @@ const onItem = (item: (typeof menuItems)[number]) => {
             <div class="items flex flex-col gap-1 p-2">
                 <button v-for="item in menuItems" :key="item.key"
                     class="side-item flex items-center gap-2.5 px-3 py-2.5 rounded-md text-[13px]"
-                    :class="{ danger: item.key === 'standby' }" @click="onItem(item)">
+                    :class="{ danger: item.key === 'standby' || item.key === 'shutdown' }" @click="onItem(item)">
                     <Icon :icon="item.icon" width="18" height="18" /> {{ item.label }}
                 </button>
             </div>

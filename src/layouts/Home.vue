@@ -1,8 +1,8 @@
 <script lang="ts" setup>
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { Icon } from '@iconify/vue'
 import { wallpaperApp, settingsApp, aboutApp, type AppConfig, type WinState } from '../apps'
-import { wallpaper, wallpaperFit, type WallpaperFit } from '../prefs'
+import { wallpaper, wallpaperFit, autoFullscreen, type WallpaperFit } from '../prefs'
 import CorePanel from '../components/CorePanel.vue'
 import AppWindow from '../components/AppWindow.vue'
 import StartMenu from '../components/StartMenu.vue'
@@ -48,6 +48,42 @@ const enterStandby = () => {
 }
 const wakeUp = () => (standby.value = false)
 
+/* ---------- 关机：尽力关闭浏览器窗口（--app 窗口有效；普通标签页会被拦截） ---------- */
+const closeBlocked = ref(false)
+let closeTimer: number | undefined
+const shutdownBrowser = () => {
+    closeMenu()
+    window.close()
+    // 关闭成功时脚本随之销毁，定时器不会触发；能触发即说明被浏览器拦截
+    window.setTimeout(() => {
+        closeBlocked.value = true
+        window.clearTimeout(closeTimer)
+        closeTimer = window.setTimeout(() => (closeBlocked.value = false), 8000)
+    }, 350)
+}
+
+/* ---------- 全屏：加载时尝试，被拒则首次点击进入（浏览器要求用户手势） ---------- */
+const pendingFs = ref(false)
+const fsHint = ref(false)
+let fsHintTimer: number | undefined
+const enterFullscreen = () => {
+    document.documentElement.requestFullscreen?.().then(() => {
+        pendingFs.value = false
+        fsHint.value = false
+    }).catch(() => {
+        pendingFs.value = true
+        fsHint.value = true
+        window.clearTimeout(fsHintTimer)
+        fsHintTimer = window.setTimeout(() => (fsHint.value = false), 4500)
+    })
+}
+const onGesture = () => {
+    if (autoFullscreen.value && pendingFs.value) enterFullscreen()
+}
+watch(autoFullscreen, v => {
+    if (v && !document.fullscreenElement) enterFullscreen()
+})
+
 /* ---------- 锁屏时钟 ---------- */
 const now = ref(new Date())
 let clockTimer: number | undefined
@@ -69,10 +105,15 @@ const onKeydown = (e: KeyboardEvent) => {
 }
 onMounted(() => {
     window.addEventListener('keydown', onKeydown)
+    window.addEventListener('pointerdown', onGesture)
+    window.addEventListener('keydown', onGesture)
     clockTimer = window.setInterval(() => (now.value = new Date()), 1000)
+    if (autoFullscreen.value) enterFullscreen()
 })
 onUnmounted(() => {
     window.removeEventListener('keydown', onKeydown)
+    window.removeEventListener('pointerdown', onGesture)
+    window.removeEventListener('keydown', onGesture)
     window.clearInterval(clockTimer)
 })
 
@@ -180,10 +221,29 @@ const closeWin = (id: number) => {
 
         <!-- 开始菜单 -->
         <StartMenu :visible="isMenuOpen" @open-panel="openPanel" @open-wallpaper="openWallpaper"
-            @open-settings="openSettings" @open-about="openAbout" @standby="enterStandby" />
+            @open-settings="openSettings" @open-about="openAbout" @standby="enterStandby"
+            @shutdown="shutdownBrowser" />
 
         <!-- 任务栏 -->
         <Taskbar :windows="windows" :active-id="activeId" @toggle-start="toggleStartMenu" @activate="activateWin" />
+
+        <!-- 关机失败提示：普通标签页禁止脚本关闭 -->
+        <Transition name="fade">
+            <div v-if="closeBlocked"
+                class="toast fixed bottom-14 left-1/2 -translate-x-1/2 z-40 rounded-lg px-4 py-2.5 text-xs leading-5 select-none">
+                浏览器禁止脚本关闭普通标签页。将浏览器快捷方式的目标改为：<br />
+                <code>chrome.exe --app=file:///F:/Rekindlers/rindex/dist/index.html --start-maximized</code><br />
+                即可以独立应用窗口启动，关机/全屏都会完全生效。
+            </div>
+        </Transition>
+
+        <!-- 全屏手势提示 -->
+        <Transition name="fade">
+            <div v-if="fsHint"
+                class="toast fixed bottom-14 left-1/2 -translate-x-1/2 z-40 rounded-lg px-4 py-2 text-xs select-none">
+                单击页面任意位置进入全屏（Esc 退出）
+            </div>
+        </Transition>
 
         <!-- 待机锁屏：壁纸 + 时间日期 + 解锁条 -->
         <Transition name="fade">
@@ -248,6 +308,25 @@ const closeWin = (id: number) => {
         &:hover {
             background: rgba(255, 255, 255, 0.26);
         }
+    }
+}
+
+.toast {
+    background: rgba(14, 32, 54, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    color: #eaf4fd;
+    text-shadow: none;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(14px);
+    text-align: center;
+
+    code {
+        background: rgba(255, 255, 255, 0.14);
+        border-radius: 4px;
+        padding: 1px 6px;
+        color: #bfe1ff;
+        font-family: Consolas, monospace;
+        font-size: 11px;
     }
 }
 
