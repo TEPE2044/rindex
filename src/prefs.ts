@@ -9,7 +9,6 @@ const KEY = {
     engine: 'reks-engine',
     links: 'reks-links-v3',
     groups: 'reks-groups-v3',
-    autoFullscreen: 'reks-auto-fullscreen',
 }
 
 function load<T>(key: string, fallback: T): T {
@@ -60,10 +59,6 @@ watch(links, v => persist(KEY.links, v), { deep: true })
 /** 分组列表（核心面板可编辑） */
 export const groups = ref<string[]>(load(KEY.groups, [...linkGroups]))
 watch(groups, v => persist(KEY.groups, v), { deep: true })
-
-/** 启动时自动全屏（浏览器限制：无手势时会转为首次点击进入） */
-export const autoFullscreen = ref(load(KEY.autoFullscreen, true))
-watch(autoFullscreen, v => persist(KEY.autoFullscreen, v))
 
 /** 恢复默认链接与分组 */
 export const resetLinks = () => {

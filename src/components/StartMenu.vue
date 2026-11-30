@@ -15,7 +15,7 @@ const emit = defineEmits<{
 type MenuKey = 'panel' | 'wallpaper' | 'settings' | 'about' | 'standby' | 'shutdown'
 type MenuEvent = 'openPanel' | 'openWallpaper' | 'openSettings' | 'openAbout' | 'standby' | 'shutdown'
 const menuItems: { key: MenuKey; event: MenuEvent; icon: string; label: string }[] = [
-    { key: 'panel', event: 'openPanel', icon: 'mdi:view-dashboard-outline', label: '核心面板' },
+    { key: 'panel', event: 'openPanel', icon: 'mdi:view-dashboard-outline', label: '控制面板' },
     { key: 'wallpaper', event: 'openWallpaper', icon: 'mdi:image-outline', label: '更换壁纸' },
     { key: 'settings', event: 'openSettings', icon: 'mdi:cog-outline', label: '设置' },
     { key: 'about', event: 'openAbout', icon: 'mdi:information-outline', label: '关于' },

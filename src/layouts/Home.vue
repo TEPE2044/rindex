@@ -1,8 +1,8 @@
 <script lang="ts" setup>
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { Icon } from '@iconify/vue'
 import { wallpaperApp, settingsApp, aboutApp, type AppConfig, type WinState } from '../apps'
-import { wallpaper, wallpaperFit, autoFullscreen, type WallpaperFit } from '../prefs'
+import { wallpaper, wallpaperFit, type WallpaperFit } from '../prefs'
 import CorePanel from '../components/CorePanel.vue'
 import AppWindow from '../components/AppWindow.vue'
 import StartMenu from '../components/StartMenu.vue'
@@ -31,8 +31,8 @@ const bgStyle = computed(() => {
     }
 })
 
-/* ---------- 核心面板：由开始菜单打开，Esc 或磨砂层关闭 ---------- */
-const panelOpen = ref(false)
+/* ---------- 控制面板：默认打开，Esc 或磨砂层关闭 ---------- */
+const panelOpen = ref(true)
 const openPanel = () => {
     closeMenu()
     panelOpen.value = true
@@ -62,27 +62,11 @@ const shutdownBrowser = () => {
     }, 350)
 }
 
-/* ---------- 全屏：加载时尝试，被拒则首次点击进入（浏览器要求用户手势） ---------- */
-const pendingFs = ref(false)
-const fsHint = ref(false)
-let fsHintTimer: number | undefined
-const enterFullscreen = () => {
-    document.documentElement.requestFullscreen?.().then(() => {
-        pendingFs.value = false
-        fsHint.value = false
-    }).catch(() => {
-        pendingFs.value = true
-        fsHint.value = true
-        window.clearTimeout(fsHintTimer)
-        fsHintTimer = window.setTimeout(() => (fsHint.value = false), 4500)
-    })
+/* ---------- 双击壁纸区域切换全屏 ---------- */
+const toggleFullscreen = () => {
+    if (document.fullscreenElement) document.exitFullscreen()
+    else document.documentElement.requestFullscreen?.()
 }
-const onGesture = () => {
-    if (autoFullscreen.value && pendingFs.value) enterFullscreen()
-}
-watch(autoFullscreen, v => {
-    if (v && !document.fullscreenElement) enterFullscreen()
-})
 
 /* ---------- 锁屏时钟 ---------- */
 const now = ref(new Date())
@@ -105,17 +89,9 @@ const onKeydown = (e: KeyboardEvent) => {
 }
 onMounted(() => {
     window.addEventListener('keydown', onKeydown)
-    window.addEventListener('pointerdown', onGesture)
-    window.addEventListener('keydown', onGesture)
     clockTimer = window.setInterval(() => (now.value = new Date()), 1000)
-    if (autoFullscreen.value) enterFullscreen()
 })
-onUnmounted(() => {
-    window.removeEventListener('keydown', onKeydown)
-    window.removeEventListener('pointerdown', onGesture)
-    window.removeEventListener('keydown', onGesture)
-    window.clearInterval(clockTimer)
-})
+onUnmounted(() => window.clearInterval(clockTimer))
 
 /* ---------- 窗口系统 ---------- */
 let winSeq = 0
@@ -195,7 +171,7 @@ const closeWin = (id: number) => {
     <div class="reks-screen flex flex-col w-full h-screen overflow-hidden relative" :class="{ 'is-standby': standby }">
         <!-- 桌面区：纯壁纸 -->
         <div class="reks-desktop w-full flex-1 overflow-hidden relative">
-            <div class="desktop-bg w-full h-full">
+            <div class="desktop-bg w-full h-full cursor-default" @dblclick="toggleFullscreen" title="双击切换全屏">
                 <div class="bg-img w-full h-full" :style="bgStyle"></div>
                 <div class="bg-shade absolute inset-0"></div>
             </div>
@@ -234,14 +210,6 @@ const closeWin = (id: number) => {
                 浏览器禁止脚本关闭普通标签页。将浏览器快捷方式的目标改为：<br />
                 <code>chrome.exe --app=file:///F:/Rekindlers/rindex/dist/index.html --start-maximized</code><br />
                 即可以独立应用窗口启动，关机/全屏都会完全生效。
-            </div>
-        </Transition>
-
-        <!-- 全屏手势提示 -->
-        <Transition name="fade">
-            <div v-if="fsHint"
-                class="toast fixed bottom-14 left-1/2 -translate-x-1/2 z-40 rounded-lg px-4 py-2 text-xs select-none">
-                单击页面任意位置进入全屏（Esc 退出）
             </div>
         </Transition>
 
