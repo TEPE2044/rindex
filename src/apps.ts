@@ -97,6 +97,8 @@ export interface Wallpaper {
 export const wallpapers: Wallpaper[] = [
     { name: '蔚蓝', src: '/blue.png' },
     { name: 'Vista', src: '/vista.png' },
+    { name: '水珠 Aero', src: '/wp-aero.jpg' },
+    { name: '日光之城', src: '/wp-solar.jpg' },
 ]
 
 export interface LinkGroup {
