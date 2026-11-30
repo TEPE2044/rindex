@@ -1,7 +1,9 @@
 <script lang="ts" setup>
 import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { Icon } from '@iconify/vue'
 import { wallpaperApp, settingsApp, aboutApp, type AppConfig, type WinState } from '../apps'
 import { wallpaper, wallpaperFit, type WallpaperFit } from '../prefs'
+import DesktopSidebar from '../components/DesktopSidebar.vue'
 import CorePanel from '../components/CorePanel.vue'
 import AppWindow from '../components/AppWindow.vue'
 import StartMenu from '../components/StartMenu.vue'
@@ -30,12 +32,12 @@ const bgStyle = computed(() => {
     }
 })
 
-/* ---------- 核心面板：点桌面打开，磨砂遮罩，Esc 关闭 ---------- */
+/* ---------- 核心面板：由侧边栏控制面板打开，Esc 或磨砂层关闭 ---------- */
 const panelOpen = ref(false)
 const openPanel = () => (panelOpen.value = true)
 const closePanel = () => (panelOpen.value = false)
 
-/* ---------- 待机 ---------- */
+/* ---------- 待机：仅显示壁纸 + 时间日期 + 解锁条 ---------- */
 const standby = ref(false)
 const enterStandby = () => {
     closeMenu()
@@ -44,6 +46,14 @@ const enterStandby = () => {
 }
 const wakeUp = () => (standby.value = false)
 
+/* ---------- 锁屏时钟 ---------- */
+const now = ref(new Date())
+let clockTimer: number | undefined
+const pad = (n: number) => n.toString().padStart(2, '0')
+const standbyTime = computed(() => `${pad(now.value.getHours())}:${pad(now.value.getMinutes())}`)
+const standbyDate = computed(() => `${now.value.getFullYear()}/${now.value.getMonth() + 1}/${now.value.getDate()}`)
+const standbyWeek = computed(() => `星期${['日', '一', '二', '三', '四', '五', '六'][now.value.getDay()]}`)
+
 /* ---------- 菜单启动项 ---------- */
 const openWallpaper = () => { closeMenu(); launch(wallpaperApp) }
 const openSettings = () => { closeMenu(); launch(settingsApp) }
@@ -51,11 +61,18 @@ const openAbout = () => { closeMenu(); launch(aboutApp) }
 
 const onKeydown = (e: KeyboardEvent) => {
     if (e.key !== 'Escape') return
-    if (isMenuOpen.value) closeMenu()
+    if (standby.value) wakeUp()
+    else if (isMenuOpen.value) closeMenu()
     else if (panelOpen.value) closePanel()
 }
-onMounted(() => window.addEventListener('keydown', onKeydown))
-onUnmounted(() => window.removeEventListener('keydown', onKeydown))
+onMounted(() => {
+    window.addEventListener('keydown', onKeydown)
+    clockTimer = window.setInterval(() => (now.value = new Date()), 1000)
+})
+onUnmounted(() => {
+    window.removeEventListener('keydown', onKeydown)
+    window.clearInterval(clockTimer)
+})
 
 /* ---------- 窗口系统 ---------- */
 let winSeq = 0
@@ -132,17 +149,17 @@ const closeWin = (id: number) => {
 </script>
 
 <template>
-    <div class="reks-screen flex flex-col w-full h-screen overflow-hidden relative">
-        <!-- 桌面区：纯壁纸，点击打开核心面板 -->
+    <div class="reks-screen flex flex-col w-full h-screen overflow-hidden relative" :class="{ 'is-standby': standby }">
+        <!-- 桌面区：纯壁纸 + 侧边栏控制面板 -->
         <div class="reks-desktop w-full flex-1 overflow-hidden relative">
             <div class="desktop-bg w-full h-full">
                 <div class="bg-img w-full h-full" :style="bgStyle"></div>
                 <div class="bg-shade absolute inset-0"></div>
             </div>
 
-            <!-- 语义化触发层：空桌面点击即打开面板 -->
-            <button class="panel-trigger absolute inset-0 w-full h-full cursor-default" title="打开面板"
-                aria-label="打开面板" @click="openPanel"></button>
+            <!-- 侧边栏控制面板 -->
+            <DesktopSidebar @open-panel="openPanel" @open-wallpaper="openWallpaper" @open-settings="openSettings"
+                @open-about="openAbout" @standby="enterStandby" />
 
             <!-- 磨砂遮罩 -->
             <Transition name="frost">
@@ -170,13 +187,17 @@ const closeWin = (id: number) => {
         <!-- 任务栏 -->
         <Taskbar :windows="windows" :active-id="activeId" @toggle-start="toggleStartMenu" @activate="activateWin" />
 
-        <!-- 待机遮罩 -->
+        <!-- 待机锁屏：壁纸 + 时间日期 + 解锁条 -->
         <Transition name="fade">
-            <div v-if="standby"
-                class="standby fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 cursor-pointer select-none"
-                @click.stop="wakeUp">
-                <div class="led w-3 h-3 rounded-full"></div>
-                <div class="hint text-xs tracking-widest">待机中 · 点击任意位置唤醒</div>
+            <div v-if="standby" class="standby fixed inset-0 z-50 select-none">
+                <div class="info absolute left-10 top-10">
+                    <div class="time text-[76px] font-extralight leading-none tracking-wide">{{ standbyTime }}</div>
+                    <div class="date mt-3 text-xl font-light">{{ standbyDate }} {{ standbyWeek }}</div>
+                    <button class="unlock flex items-center gap-2 mt-10 px-10 h-11 rounded-full text-sm tracking-widest"
+                        @click.stop="wakeUp">
+                        <Icon icon="mdi:lock-open-outline" width="18" height="18" /> 点击解锁
+                    </button>
+                </div>
             </div>
         </Transition>
     </div>
@@ -188,12 +209,6 @@ const closeWin = (id: number) => {
     background: radial-gradient(ellipse at center, transparent 40%, rgba(0, 10, 30, 0.35) 100%);
 }
 
-.panel-trigger {
-    background: transparent;
-    border: none;
-    padding: 0;
-}
-
 .frost {
     background: rgba(8, 16, 30, 0.25);
     backdrop-filter: blur(20px) saturate(1.25);
@@ -203,32 +218,39 @@ const closeWin = (id: number) => {
     z-index: 5;
 }
 
-.standby {
-    background: #000;
-    color: #fff;
+/* 待机时只保留壁纸与锁屏信息 */
+.reks-screen.is-standby {
 
-    .led {
-        background: #6cf;
-        box-shadow: 0 0 14px #6cf;
-        animation: breathe 2.4s ease-in-out infinite;
-    }
-
-    .hint {
-        opacity: 0.55;
+    .aero-win,
+    .taskbar,
+    .desktop-sidebar,
+    .start-menu {
+        display: none !important;
     }
 }
 
-@keyframes breathe {
+.standby {
+    color: #fff;
+    cursor: default;
 
-    0%,
-    100% {
-        opacity: 0.25;
-        transform: scale(0.9);
+    .time {
+        text-shadow: 0 3px 22px rgba(0, 0, 0, 0.6);
     }
 
-    50% {
-        opacity: 1;
-        transform: scale(1.05);
+    .date {
+        text-shadow: 0 1px 10px rgba(0, 0, 0, 0.6);
+    }
+
+    .unlock {
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        backdrop-filter: blur(10px);
+        transition: background 0.15s;
+
+        &:hover {
+            background: rgba(255, 255, 255, 0.26);
+        }
     }
 }
 

@@ -32,10 +32,10 @@ const onFile = (e: Event) => {
 </script>
 
 <template>
-    <div class="wallpaper-app h-full overflow-auto box-border p-4 flex flex-col gap-3.5">
+    <div class="wallpaper-app h-full overflow-auto box-border p-4 flex flex-col gap-3">
         <!-- 显示方式 -->
         <div>
-            <div class="sec-title mb-2">显示方式</div>
+            <div class="sec-title mb-1.5">显示方式</div>
             <div class="flex items-center gap-1.5">
                 <button v-for="f in fitModes" :key="f.value" class="fit-btn flex-1 h-8 rounded-md text-[13px]"
                     :class="{ on: wallpaperFit === f.value }" @click="wallpaperFit = f.value">
@@ -46,12 +46,12 @@ const onFile = (e: Event) => {
 
         <!-- 内置壁纸 -->
         <div>
-            <div class="sec-title mb-2">选择壁纸</div>
+            <div class="sec-title mb-1.5">选择壁纸</div>
             <div class="grid grid-cols-2 gap-3">
                 <button v-for="wp in wallpapers" :key="wp.src"
                     class="wp-item relative flex flex-col rounded-lg overflow-hidden text-left"
                     :class="{ active: wp.src === wallpaper }" @click="wallpaper = wp.src">
-                    <img :src="wp.src" :alt="wp.name" class="thumb w-full h-24 object-cover" loading="lazy">
+                    <img :src="wp.src" :alt="wp.name" class="thumb w-full h-26 object-cover" loading="lazy">
                     <div class="meta flex items-center gap-1.5 px-2.5 py-1.5">
                         <Icon v-if="wp.src === wallpaper" icon="mdi:check-circle" width="14" height="14"
                             class="check shrink-0" />
@@ -63,8 +63,8 @@ const onFile = (e: Event) => {
 
         <!-- 自定义壁纸 -->
         <div>
-            <div class="sec-title mb-2">自定义壁纸</div>
-            <div class="custom rounded-lg p-3 flex flex-col gap-2.5">
+            <div class="sec-title mb-1.5">自定义壁纸</div>
+            <div class="custom rounded-lg p-2.5 flex flex-col gap-2.5">
                 <div class="flex items-center gap-2">
                     <input v-model="customUrl" placeholder="粘贴图片链接 https://…"
                         class="cinput flex-1 min-w-0 h-9 px-3 rounded-md text-[13px]" @keydown.enter="applyUrl" />

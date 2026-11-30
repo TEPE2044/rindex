@@ -34,8 +34,8 @@ export const wallpaperApp: AppConfig = {
     name: '个性化',
     icon: 'mdi:image-multiple-outline',
     content: 'wallpaper',
-    w: 560,
-    h: 430,
+    w: 600,
+    h: 590,
 }
 export const settingsApp: AppConfig = {
     name: '设置',
