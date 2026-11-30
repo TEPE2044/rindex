@@ -4,8 +4,9 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "icons": "node scripts/gen-icons.mjs",
     "dev": "vite",
-    "build": "vue-tsc -b && vite build",
+    "build": "node scripts/gen-icons.mjs && vue-tsc -b && vite build",
     "preview": "vite preview"
   },
   "dependencies": {

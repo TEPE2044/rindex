@@ -62,7 +62,7 @@ const style = computed(() => props.win.maximized
             <div class="ctrls flex items-center h-full">
                 <button class="ctrl-btn flex items-center justify-center w-10 h-full" title="最小化"
                     @click.stop="emit('minimize')">
-                    <Icon icon="mdi:minimize" width="14" height="14" />
+                    <Icon icon="mdi:minus" width="14" height="14" />
                 </button>
                 <button class="ctrl-btn flex items-center justify-center w-10 h-full" title="最大化/还原"
                     @click.stop="emit('toggleMax')">

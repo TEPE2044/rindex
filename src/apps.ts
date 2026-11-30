@@ -59,7 +59,7 @@ export interface SearchEngine {
 }
 
 export const searchEngines: SearchEngine[] = [
-    { name: 'Bing', icon: 'logos:microsoft-bing', url: 'https://www.bing.com/search?q=' },
+    { name: 'Bing', icon: 'logos:bing', url: 'https://www.bing.com/search?q=' },
     { name: '百度', icon: 'simple-icons:baidu', url: 'https://www.baidu.com/s?wd=' },
     { name: 'Google', icon: 'logos:google-icon', url: 'https://www.google.com/search?q=' },
     { name: 'DuckDuckGo', icon: 'mdi:duck', url: 'https://duckduckgo.com/?q=' },

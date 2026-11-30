@@ -1,8 +1,9 @@
-import { createRouter, createWebHistory } from "vue-router";
+import { createRouter, createWebHashHistory } from "vue-router";
 
 
 export const router = createRouter({
-    history:createWebHistory(),
+    // hash 模式：兼容 file:// 本地直开与任意静态托管
+    history: createWebHashHistory(),
     routes:[{
         path: '/',
         name: 'Home',
