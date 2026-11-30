@@ -2,7 +2,15 @@
 import { ref } from 'vue'
 import { Icon } from '@iconify/vue'
 import { wallpapers } from '../apps'
-import { wallpaper } from '../prefs'
+import { wallpaper, wallpaperFit, type WallpaperFit } from '../prefs'
+
+const fitModes: { label: string; value: WallpaperFit }[] = [
+    { label: '填充', value: 'cover' },
+    { label: '适应', value: 'contain' },
+    { label: '拉伸', value: 'fill' },
+    { label: '居中', value: 'center' },
+    { label: '平铺', value: 'tile' },
+]
 
 const customUrl = ref('')
 
@@ -25,6 +33,14 @@ const onFile = (e: Event) => {
 
 <template>
     <div class="wallpaper-app h-full overflow-auto box-border p-4 flex flex-col gap-3">
+        <!-- 显示方式 -->
+        <div class="fit-row flex items-center gap-1">
+            <button v-for="f in fitModes" :key="f.value" class="fit-btn flex-1 h-7 rounded-md text-xs"
+                :class="{ on: wallpaperFit === f.value }" @click="wallpaperFit = f.value">
+                {{ f.label }}
+            </button>
+        </div>
+
         <!-- 内置壁纸 -->
         <div class="grid grid-cols-2 gap-3">
             <button v-for="wp in wallpapers" :key="wp.src"
@@ -57,6 +73,22 @@ const onFile = (e: Event) => {
 </template>
 
 <style lang="scss" scoped>
+.fit-btn {
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: rgba(255, 255, 255, 0.75);
+    transition: all 0.15s;
+
+    &:hover {
+        background: rgba(255, 255, 255, 0.1);
+    }
+
+    &.on {
+        background: linear-gradient(180deg, rgba(120, 185, 240, 0.4), rgba(40, 110, 180, 0.4));
+        border-color: rgba(170, 215, 255, 0.5);
+        color: #fff;
+    }
+}
+
 .wp-item {
     border: 1px solid rgba(255, 255, 255, 0.14);
     background: rgba(255, 255, 255, 0.05);

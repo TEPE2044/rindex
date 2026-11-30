@@ -1,7 +1,7 @@
 <script lang="ts" setup>
-import { onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { wallpaperApp, settingsApp, aboutApp, type AppConfig, type WinState } from '../apps'
-import { wallpaper } from '../prefs'
+import { wallpaper, wallpaperFit, type WallpaperFit } from '../prefs'
 import CorePanel from '../components/CorePanel.vue'
 import AppWindow from '../components/AppWindow.vue'
 import StartMenu from '../components/StartMenu.vue'
@@ -11,6 +11,24 @@ import Taskbar from '../components/Taskbar.vue'
 const isMenuOpen = ref(false)
 const toggleStartMenu = () => (isMenuOpen.value = !isMenuOpen.value)
 const closeMenu = () => (isMenuOpen.value = false)
+
+/* ---------- 壁纸渲染（显示方式同 Win7：填充/适应/拉伸/居中/平铺） ---------- */
+const FIT_MAP: Record<WallpaperFit, { size: string; repeat: string }> = {
+    cover: { size: 'cover', repeat: 'no-repeat' },
+    contain: { size: 'contain', repeat: 'no-repeat' },
+    fill: { size: '100% 100%', repeat: 'no-repeat' },
+    center: { size: 'auto', repeat: 'no-repeat' },
+    tile: { size: 'auto', repeat: 'repeat' },
+}
+const bgStyle = computed(() => {
+    const fit = FIT_MAP[wallpaperFit.value] ?? FIT_MAP.cover!
+    return {
+        backgroundImage: `url("${wallpaper.value}")`,
+        backgroundSize: fit.size,
+        backgroundRepeat: fit.repeat,
+        backgroundPosition: 'center',
+    }
+})
 
 /* ---------- 核心面板：点桌面打开，磨砂遮罩，Esc 关闭 ---------- */
 const panelOpen = ref(false)
@@ -118,7 +136,7 @@ const closeWin = (id: number) => {
         <!-- 桌面区：纯壁纸，点击打开核心面板 -->
         <div class="reks-desktop w-full flex-1 overflow-hidden relative" @click="openPanel">
             <div class="desktop-bg w-full h-full">
-                <img class="bg-img w-full h-full object-cover" :src="wallpaper" alt="wallpaper">
+                <div class="bg-img w-full h-full" :style="bgStyle"></div>
                 <div class="bg-shade absolute inset-0"></div>
             </div>
 

@@ -4,6 +4,7 @@ import { defaultLinks, wallpapers, type UserLink } from './apps'
 
 const KEY = {
     wallpaper: 'reks-wallpaper',
+    wallpaperFit: 'reks-wallpaper-fit',
     username: 'reks-username',
     engine: 'reks-engine',
     links: 'reks-links-v1',
@@ -29,6 +30,11 @@ function persist(key: string, value: unknown) {
 /** 当前壁纸（内置 src / 图片 URL / 本地上传的 dataURL） */
 export const wallpaper = ref(load(KEY.wallpaper, wallpapers[0]!.src))
 watch(wallpaper, v => persist(KEY.wallpaper, v))
+
+/** 壁纸显示方式（同 Win7 桌面背景的五种方式） */
+export type WallpaperFit = 'cover' | 'contain' | 'fill' | 'center' | 'tile'
+export const wallpaperFit = ref<WallpaperFit>(load(KEY.wallpaperFit, 'cover'))
+watch(wallpaperFit, v => persist(KEY.wallpaperFit, v))
 
 /** 开始菜单显示的用户名 */
 export const username = ref(load(KEY.username, 'Elisa'))
