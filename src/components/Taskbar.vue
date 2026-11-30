@@ -2,6 +2,7 @@
 import { onMounted, onUnmounted, ref } from 'vue'
 import { Icon } from '@iconify/vue'
 import type { WinState } from '../apps'
+import RekLogo from './RekLogo.vue'
 
 defineProps<{ windows: WinState[]; activeId: number | null }>()
 defineEmits<{
@@ -27,7 +28,7 @@ onUnmounted(() => window.clearInterval(timer))
         <!-- 开始按钮 -->
         <button title="开始" class="start flex justify-center items-center w-[45px] h-[38px] shrink-0"
             @click="$emit('toggleStart')">
-            <Icon class="w-full h-full start-icon" icon="streamline-logos:microsoft-windows-logo-1-solid" />
+            <RekLogo class="w-full h-full start-icon" />
         </button>
 
         <!-- 分隔线 -->
@@ -89,12 +90,11 @@ onUnmounted(() => window.clearInterval(timer))
 
     .start-icon {
         transition: all 0.2s ease-in-out;
-        padding: 9px;
-        color: #ffffffe0;
+        padding: 5px;
         filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
 
         &:hover {
-            transform: scale(1.06);
+            transform: scale(1.08);
         }
     }
 }

@@ -1,11 +1,11 @@
 <script lang="ts" setup>
-import { Icon } from '@iconify/vue'
+import RekLogo from './RekLogo.vue'
 </script>
 
 <template>
     <div class="about-app h-full box-border p-5 flex flex-col items-center justify-center gap-2 text-center">
         <div class="logo flex items-center justify-center w-16 h-16 rounded-xl mb-1">
-            <Icon icon="logos:microsoft-windows-icon" width="40" height="40" />
+            <RekLogo class="w-10 h-10" />
         </div>
         <div class="name text-xl font-semibold">ReKindlers 导航页</div>
         <div class="ver text-[13px]">v0.1.0</div>
